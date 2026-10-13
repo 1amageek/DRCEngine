@@ -97,6 +97,7 @@ let package = Package(
                 .product(name: "LayoutTech", package: "semiconductor-layout"),
                 .product(name: "LayoutIO", package: "semiconductor-layout"),
                 .product(name: "CircuiteFoundation", package: "CircuiteFoundation"),
+                .product(name: "SignoffToolSupport", package: "SignoffToolSupport"),
             ],
             exclude: ["DESIGN.md"]
         ),
@@ -132,6 +133,7 @@ let package = Package(
                 "DRCRuntime",
                 "DRCCore",
                 .product(name: "CircuiteFoundation", package: "CircuiteFoundation"),
+                .product(name: "SignoffToolSupport", package: "SignoffToolSupport"),
             ]
         ),
         .testTarget(

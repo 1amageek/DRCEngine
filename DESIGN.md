@@ -111,7 +111,10 @@ Foundation `c952ac5` preserves the consumed Core, Foundation conversion and Cryp
 source trees; added Linux FileSystem support retains the existing macOS contract.
 Layout `fb5b979` and its Mask `272a877` dependency preserve production and test
 sources from the previously verified `f66c9b0` and `c00511a` revisions.
-DRCEngine production and test sources remain unchanged from `122f5a7`.
+At compatibility adoption `3e542de`, DRCEngine production and test sources remained
+unchanged from `122f5a7`. Subsequent failure forwarding is owned by
+[DRCRuntime](Sources/DRCRuntime/DESIGN.md), with its separate
+[Runtime proof](../.verification/runs/s3-stageIII-20261013-2e1f3af7/drcr-engine-failure/completion.json).
 Native adoption verifies clean standard-mask execution and exact-geometry refusal
 through the existing backend and actual CLI, retaining published artifact byte
 integrity. Existing rule and corpus evidence retains its original scope.

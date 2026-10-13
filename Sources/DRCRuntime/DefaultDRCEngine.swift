@@ -3,6 +3,7 @@ import DRCCore
 import DRCNative
 import DRCAdapters
 import DRCPersistence
+import SignoffToolSupport
 
 public struct DefaultDRCEngine: DRCExecuting, Sendable {
     private let backends: [String: any DRCBackend]
@@ -67,6 +68,8 @@ public struct DefaultDRCEngine: DRCExecuting, Sendable {
             } else {
                 result = try await backend.run(executionRequest)
             }
+        } catch TimedProcessError.executionFailed(let failure) {
+            throw TimedProcessError.executionFailed(failure)
         } catch {
             if Task.isCancelled {
                 throw DRCError.cancelled("DRC execution was cancelled.")

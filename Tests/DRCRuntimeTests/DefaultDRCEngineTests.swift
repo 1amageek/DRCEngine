@@ -4,9 +4,93 @@ import Testing
 import DRCCore
 import DRCRuntime
 import DRCPersistence
+import Darwin
+@testable import SignoffToolSupport
 
 @Suite("Default DRC engine")
 struct DefaultDRCEngineTests {
+    @Test(arguments: [false, true])
+    func expiredDeadlinePreservesRawProcessFailureAndCleanupOwner(_ pendingCleanup: Bool) async throws {
+        try await verifyProcessFailureForwarding(mode: .deadline, pendingCleanup: pendingCleanup)
+    }
+
+    @Test(arguments: [false, true])
+    func cancelledTaskPreservesRawProcessFailureAndCleanupOwner(_ pendingCleanup: Bool) async throws {
+        try await verifyProcessFailureForwarding(mode: .cancelled, pendingCleanup: pendingCleanup)
+    }
+
+    private func verifyProcessFailureForwarding(mode: ProcessFailureGate, pendingCleanup: Bool) async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let layout = directory.appending(path: "input.gds")
+        try Data([0]).write(to: layout)
+        let request = DRCRequest(layoutURL: layout, topCell: "TOP",
+            backendSelection: .init(backendID: "raw-process-failure"), options: .init(timeoutSeconds: 0.01))
+        let failure = try processFailure(pendingCleanup: pendingCleanup)
+        let engine = DefaultDRCEngine(backends: [ProcessFailureBackend(failure: failure, gate: mode)])
+        let operation = Task {
+            do {
+                _ = try await engine.run(request)
+                Issue.record("Expected the original typed process failure")
+            } catch TimedProcessError.executionFailed(let actual) {
+                #expect(actual == failure)
+                #expect(actual.cleanupHandle === failure.cleanupHandle)
+            } catch {
+                Issue.record("Runtime replaced the process failure: \(error)")
+            }
+        }
+        await operation.value
+        if let cleanup = failure.cleanupHandle {
+            try await cleanup.close(timeoutSeconds: 2)
+            #expect(kill(cleanup.processID, 0) == -1 && errno == ESRCH)
+            #expect(kill(-cleanup.processGroupID, 0) == -1 && errno == ESRCH)
+        }
+    }
+
+    private func processFailure(pendingCleanup: Bool) throws -> TimedProcessFailure {
+        var cleanup: TimedProcessCleanupHandle?
+        if pendingCleanup {
+            let output = Pipe(), error = Pipe()
+            defer {
+                output.fileHandleForReading.closeFile(); output.fileHandleForWriting.closeFile()
+                error.fileHandleForReading.closeFile(); error.fileHandleForWriting.closeFile()
+            }
+            let child = try TimedProcessSpawner.spawnInNewProcessGroup(executablePath: "/bin/sleep",
+                arguments: ["5"], environment: nil, workingDirectory: nil, outputPipe: output, errorPipe: error)
+            cleanup = TimedProcessCleanupHandle(processID: child)
+        }
+        return TimedProcessFailure(executablePath: "/bin/sleep", cause: .controlFailed("fixture lower failure"),
+            standardOutputData: Data([0xff, 0, 0xfe]), standardErrorData: Data([0x80, 0, 0x81]),
+            cleanupIssue: pendingCleanup ? "fixture cleanup remains owned" : nil, cleanupHandle: cleanup)
+    }
+
+    private enum ProcessFailureGate: Sendable { case deadline, cancelled }
+
+    // The throw-only fixture isolates Runtime forwarding; cleanup ownership is a real Support child.
+    private struct ProcessFailureBackend: DRCCancellableBackend {
+        let supportedElectricalContexts: Set<DRCElectricalContext> = [.geometric]
+        let backendID = "raw-process-failure"
+        let failure: TimedProcessFailure
+        let gate: ProcessFailureGate
+
+        func run(_ request: DRCRequest) async throws -> DRCExecutionResult {
+            try await run(request, cancellationCheck: nil)
+        }
+
+        func run(_ request: DRCRequest, cancellationCheck: DRCExecutionCancellationCheck?) async throws -> DRCExecutionResult {
+            switch gate {
+            case .deadline:
+                guard let cancellationCheck else {
+                    throw DRCError.invalidInput("The deadline fixture requires the Runtime cancellation check")
+                }
+                while !(try await cancellationCheck()) { try await Task.sleep(for: .milliseconds(1)) }
+            case .cancelled:
+                withUnsafeCurrentTask { $0?.cancel() }
+            }
+            throw TimedProcessError.executionFailed(failure)
+        }
+    }
+
     @Test func incapableCustomBackendRefusesBeforeInputCaptureOrDispatch() async throws {
         let request = DRCRequest(layoutURL: URL(filePath: "/nonexistent/drc-context-input.gds"),
             topCell: "TOP", backendSelection: .init(backendID: "incapable-context"),

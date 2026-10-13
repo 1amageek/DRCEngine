@@ -16,6 +16,7 @@ Layout geometry, device recognition and physical rule semantics remain lower-own
 | [ElectricalContext](../DRCCore/ElectricalContext/DESIGN.md) | depends on | Explicit profile and capability admission | Single authority for portable context semantics | No policy inference or legacy decoding |
 | [DRCNative](../DRCNative/DESIGN.md) | depends on | Native profile mapping | Actual execution composition | Capability declaration must match execution |
 | [DRCAdapters](../DRCAdapters/DESIGN.md) | depends on | Direct external admission | Existing external backend lane | Unsupported policy fails before I/O |
+| [SignoffToolSupport](../../../SignoffToolSupport/DESIGN.md) | depends on | Typed process failure and explicit cleanup handle | Preserve lower failure ownership | Runtime never replaces raw bytes or a pending owner with a string |
 
 ## Architecture
 ```text
@@ -33,7 +34,30 @@ state, resources or target-dependent isolation. Existing execution owners retain
 Unsupported context is typed refusal; no inference, decoder fallback or success
 substitution is introduced. Existing cancellation and resource limits remain in force.
 
+`DefaultDRCEngine.run` forwards `TimedProcessError.executionFailed` unchanged before
+normalizing task cancellation or an expired backend deadline. This precedence also
+applies when no cleanup handle is pending: raw stdout/stderr bytes and the original
+cause remain caller-visible. A retained cleanup handle is the same lower-owned
+instance, and the receiving caller can retry its bounded `close`. Runtime neither
+claims cleanup nor discards ownership on the caller's behalf. Other backend errors
+retain the existing cancellation/deadline normalization. Successful result admission,
+native execution and artifact publication are unchanged.
+
+```text
+backend executionFailed(raw bytes, cleanup owner?) -> caller receives same failure
+other backend error -> existing cancellation/deadline normalization -> caller
+```
+
 ## Verification and Change Impact
 DefaultDRCEngineTests owns incapable custom refusal and capable custom retained-profile mismatch. Native tests own actual persisted execution.
 Test owners: [Native](../../Tests/DRCNativeTests), [Runtime](../../Tests/DRCRuntimeTests),
 [Adapters](../../Tests/DRCAdaptersTests). Changes require direct backend and Runtime admission proof.
+
+`DefaultDRCEngineTests` additionally owns expired-deadline and cancelled-task
+failure-forwarding counterexamples, with and without a cleanup handle. Its throw-only
+backend exercises the actual Runtime boundary; pending ownership uses the existing
+Support spawn/handle fixture with a real child, identity comparison and caller retry
+through `close`. This is failure composition evidence, not external-tool or process
+qualification. Native success, ordinary deadline normalization and backend refusal
+remain focused regression owners. Support owns cleanup synchronization and process
+group semantics; no new Runtime mutable state or target-specific isolation is added.
