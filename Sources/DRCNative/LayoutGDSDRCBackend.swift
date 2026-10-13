@@ -34,7 +34,7 @@ public struct LayoutGDSDRCBackend: DRCCancellableBackend {
         let input = try Self.loadExecutionInput(for: request)
         try Self.validateTechnologyReadiness(input.tech, request: request)
         try await checkCancellation(cancellationCheck)
-        let layoutResult = Self.collectResult(
+        let layoutResult = try Self.collectResult(
             document: input.document,
             tech: input.tech,
             topCell: input.topCell,
@@ -163,13 +163,13 @@ public struct LayoutGDSDRCBackend: DRCCancellableBackend {
         tech: LayoutTechDatabase,
         topCell: LayoutCell,
         electricalContext: DRCElectricalContext
-    ) -> LayoutDRCResult {
+    ) throws -> LayoutDRCResult {
         let context: LayoutElectricalContext
         switch electricalContext {
         case .geometric: context = .geometric
         case .deviceAwareMOS: context = .deviceAwareMOS
         }
-        return LayoutDRCService()
+        let result = LayoutDRCService()
             .run(
                 document: document,
                 tech: tech,
@@ -177,6 +177,10 @@ public struct LayoutGDSDRCBackend: DRCCancellableBackend {
                 geometryMode: .exactOnly,
                 electricalContext: context
             )
+        if let source = result.sourceHierarchy, source.shapes.isEmpty && source.vias.isEmpty {
+            throw DRCError.invalidInput("Native standard-mask DRC requires non-empty physical geometry.")
+        }
+        return result
     }
 
     private static func makeDiagnostics(from result: LayoutDRCResult) -> [DRCDiagnostic] {

@@ -1,5 +1,12 @@
 # DRCAdapters
 
+## Process-control adoption
+The adapter owns its asynchronous cancellation-check monitor and maps its outcome
+to a caller-owned SignoffToolSupport control. The runner owns bounded output,
+timeout and joined process-tree cleanup. Cancellation or monitor failure is a
+typed domain failure after cleanup; retained raw bytes do not become a clean DRC
+verdict. Tests exercise cancellation, check failure, timeout and successful output.
+
 ## Purpose and Scope
 Parent: [DRCEngine](../../DESIGN.md). Own direct external tool admission and execution.
 Children: None.

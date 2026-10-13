@@ -1,5 +1,6 @@
 import Foundation
 import CryptoKit
+import CircuiteFoundationFoundation
 
 public struct DRCCorpusObservationVerifier: Sendable {
     public init() {}
@@ -41,10 +42,10 @@ public struct DRCCorpusObservationVerifier: Sendable {
         trustedPublicKey: String? = nil
     ) throws -> [DRCCorpusEvidenceIntegrityIssue] {
         var issues: [DRCCorpusEvidenceIntegrityIssue] = []
-        if evidence.schemaVersion != 1 {
+        if !DRCCorpusObservationExport.supportedSchemaVersions.contains(evidence.schemaVersion) {
             issues.append(.init(
                 code: "unsupported-schema-version",
-                message: "DRC corpus evidence schemaVersion must be 1."
+                message: "DRC corpus evidence schemaVersion must be one of \(DRCCorpusObservationExport.supportedSchemaVersions.sorted())."
             ))
         }
         if evidence.reportPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -85,9 +86,9 @@ public struct DRCCorpusObservationVerifier: Sendable {
                 message: "DRC corpus evidence reportSHA256 does not match the supplied report."
             ))
         }
-        if reportURL.deletingLastPathComponent().appending(path: evidence.reportPath)
-            .standardizedFileURL.path(percentEncoded: false)
-            != reportURL.standardizedFileURL.path(percentEncoded: false) {
+        let reportLocation = try ArtifactLocation(workspaceRelativePath: evidence.reportPath)
+        if try reportLocation.resolvedFileURL(relativeTo: reportURL.deletingLastPathComponent())
+            != reportURL.standardizedFileURL.resolvingSymlinksInPath() {
             issues.append(.init(
                 code: "report-url-mismatch",
                 message: "DRC corpus evidence reportPath does not identify the supplied reportURL."

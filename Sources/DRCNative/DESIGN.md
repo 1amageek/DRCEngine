@@ -32,6 +32,10 @@ state, resources or target-dependent isolation. Existing execution owners retain
 ## Failure, Concurrency, and Constraints
 Unsupported context is typed refusal; no inference, decoder fallback or success
 substitution is introduced. Existing cancellation and resource limits remain in force.
+An empty physical input is invalid, not a clean mask. The rectangle lane retains
+all twenty native rule kinds and the supplied common length unit. The standard
+lane preserves the lower owner's units, source-bound terminal contracts and exact
+geometry behavior. Required antenna rules remain explicit admission.
 
 ## Verification and Change Impact
 LayoutGDSDRCBackendTests owns same-GDS paired profiles, real metal bypass, unsupported preparation and persisted native execution. NativeDRCBackendTests owns direct refusal.

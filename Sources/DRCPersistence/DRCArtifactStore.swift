@@ -25,11 +25,13 @@ public struct DRCArtifactStore: Sendable {
     public func save(_ executionResult: DRCExecutionResult, to directory: URL) throws -> DRCArtifactSaveResult {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        var unpublishedOutputs: [URL] = []
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let runID = UUID().uuidString.lowercased()
             let reportURL = directory.appending(path: "drc-report-\(runID).json")
             let manifestURL = directory.appending(path: "drc-artifact-manifest-\(runID).json")
+            unpublishedOutputs = [reportURL, manifestURL]
             let storedResult = DRCExecutionResult(
                 request: executionResult.request,
                 result: executionResult.result,
@@ -61,9 +63,16 @@ public struct DRCArtifactStore: Sendable {
             }
             let manifestData = try encoder.encode(signedManifest)
             try manifestData.write(to: manifestURL, options: [.atomic])
+            unpublishedOutputs.removeAll()
             return DRCArtifactSaveResult(reportURL: reportURL, manifestURL: manifestURL, runID: runID)
         } catch {
-            throw DRCError.artifactWriteFailed(error.localizedDescription)
+            var cleanupIssues: [String] = []
+            for url in unpublishedOutputs where FileManager.default.fileExists(atPath: url.path) {
+                do { try FileManager.default.removeItem(at: url) }
+                catch { cleanupIssues.append("\(url.lastPathComponent): \(error.localizedDescription)") }
+            }
+            let suffix = cleanupIssues.isEmpty ? "" : "; unpublished output cleanup failed: " + cleanupIssues.joined(separator: ", ")
+            throw DRCError.artifactWriteFailed(error.localizedDescription + suffix)
         }
     }
 
@@ -290,13 +299,12 @@ public struct DRCArtifactStore: Sendable {
         data: Data,
         baseDirectory: URL
     ) throws -> URL {
-        if isContained(url, in: baseDirectory) {
-            return url
-        }
+        if !id.hasPrefix("input-"), isContained(url, in: baseDirectory) { return url }
         let fileName = safeFileName(url.lastPathComponent, fallback: "artifact")
         let retainedDirectory = baseDirectory
             .appending(path: "retained-artifacts")
             .appending(path: safeFileName(id, fallback: "artifact"))
+            .appending(path: SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined())
         let retainedURL = retainedDirectory.appending(path: fileName)
         try FileManager.default.createDirectory(
             at: retainedDirectory,

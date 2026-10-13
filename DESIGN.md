@@ -64,6 +64,10 @@ Typed input is validated and admitted against the chosen backend before capture
 or backend I/O. Native standard-layout execution composes the lower physical and
 electrical contracts. Runtime checks result/request identity before persistence;
 artifact consumers verify bytes and request commitments before using evidence.
+Mutable input bytes are always copied into content-addressed retained locations,
+including inputs inside the output directory. Each run has unique report/manifest
+names; failed publication removes its unpublished output files and reports cleanup
+failure explicitly. Per-run state remains local; prior artifact bytes survive retry.
 
 ## State, Ownership, and Lifecycle
 Profile and capability are immutable values. Backend/runtime owners retain their
@@ -85,3 +89,18 @@ The [same-candidate owner](../Xcircuite/Tests/PhysicalInverterPhysicalCandidateF
 executes the original 92 PATH mask through all five feedback stages and subsequent
 human review, CAS and retention/collection. These are native CPU proofs; they do
 not establish foundry/process/corner, distributed-RC, Metal, WASM or Embedded qualification.
+
+## Corpus observation contract
+
+The observation exporter and verifier share current schema version 2. The existing
+version-1 value representation remains explicitly accepted alongside version 2;
+unknown versions refuse verification. Acceptance does not add decoding support for
+an unavailable older Foundation artifact representation. Report content identity
+is independent of its workspace-relative locator. Export validates locator bytes;
+verification resolves the locator within the actual report directory, rejects
+symlink escape and compares the canonical supplied report URL. Signed payload,
+report digest/byte count and observation agreement remain required.
+
+[DRCCorpusObservationVerifierTests](Tests/DRCCLICoreTests/DRCCorpusObservationVerifierTests.swift)
+and signed/failed-corpus CLI regressions own version, locator, tamper and signature
+success/refusal evidence. This is development evidence, not process qualification.
