@@ -1,3 +1,4 @@
+/// Source-complete numerical input. The caller rejects unknown or missing required gate facts.
 public struct NativeSourceAntennaInput: Sendable, Hashable, Codable {
     public struct Layer: Sendable, Hashable, Codable {
         public enum Kind: Sendable, Hashable, Codable {
@@ -25,6 +26,7 @@ public struct NativeSourceAntennaInput: Sendable, Hashable, Codable {
         public let id: String
         public let netID: String
         public let portRecordIDs: [String]
+        /// Nil denotes a caller-established non-gate terminal, not unknown source coverage.
         public let gateAreaSquareMicrons: Double?
         public let diffusionAreaSquareMicrons: Double
         public init(id: String, netID: String, portRecordIDs: [String], gateAreaSquareMicrons: Double?, diffusionAreaSquareMicrons: Double) {

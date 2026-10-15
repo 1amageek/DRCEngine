@@ -79,7 +79,72 @@ struct SourceAntennaTests {
         let result = try evaluate(input([rectangle("a", 0, 0, 1, 1), rectangle("b", 1, 1, 2, 2)],
                                         terminals: [terminal("aGate"), terminal("bGate", ports: ["b"])]))
         #expect(result.measurements.count == 2)
-        do { _ = try evaluate(input([rectangle("a", 0, 0, 1, 1), rectangle("b", 3, 0, 4, 1)])); Issue.record("A gate on one island cannot protect another same-net island.") }
+        let isolated = try evaluate(input([rectangle("a", 0, 0, 1, 1), rectangle("b", 3, 0, 4, 1)]))
+        #expect(isolated.measurements.count == 1 && isolated.measurements[0].componentRecordIDs == ["a"])
+        #expect(isolated.nonGateComponents.count == 1 && isolated.nonGateComponents[0].componentRecordIDs == ["b"])
+        #expect(isolated.nonGateComponents[0].terminalIDs.isEmpty && isolated.nonGateComponents[0].reason == .noGateAtPrefix)
+    }
+
+    @Test func futureConnectionMeasuresPreviouslyNonGateIsland() throws {
+        let layers: [Input.Layer] = [.init(id: "m1", kind: .routing),
+            .init(id: "v1", kind: .cut(lowerLayerID: "m1", upperLayerID: "m2")), .init(id: "m2", kind: .routing)]
+        let shapes = [rectangle("a", 0, 0, 2, 2), rectangle("b", 4, 0, 6, 2),
+            rectangle("c", 1, 0, 2, 1, layer: "v1"), rectangle("d", 4, 0, 5, 1, layer: "v1"),
+            rectangle("bridge", 1, 0, 5, 1, layer: "m2")]
+        let source = Input(unitsPerMicron: 1, layers: layers, rectangles: shapes,
+            terminals: [terminal("gate", ports: ["a"], gate: 0.5), terminal("driver", ports: ["b"], gate: nil, diffusion: 2)],
+            targetNetIDs: ["n"], rules: [.init(id: "early", layerID: "m1", basis: .surface, limit: .scalar(8)),
+                                       .init(id: "late", layerID: "m2", basis: .surface, limit: .scalar(8))])
+        let result = try evaluate(source)
+        let early = try #require(result.measurements.first { $0.ruleID == "early" })
+        #expect(early.componentRecordIDs == ["a"] && early.gateAreaSquareMicrons == 0.5 && early.diffusionAreaSquareMicrons == 0)
+        let witness = try #require(result.nonGateComponents.first)
+        #expect(result.nonGateComponents.count == 1 && witness.ruleID == "early" && witness.stageLayerID == "m1")
+        #expect(witness.componentRecordIDs == ["b"] && witness.terminalIDs == ["driver"] && witness.reason == .noGateAtPrefix)
+        let late = try #require(result.measurements.first { $0.ruleID == "late" })
+        #expect(late.componentRecordIDs == ["a", "b", "c", "d", "bridge"])
+        #expect(late.terminalIDs == ["driver", "gate"] && late.gateAreaSquareMicrons == 0.5 && late.diffusionAreaSquareMicrons == 2)
+        #expect(late.unionAreaDBU2 == 4 && late.ratio == 8 && result.passed)
+    }
+
+    @Test func retainedRepairHPrefixReportsFloatingBranchWithoutNumericRatio() throws {
+        // Exact H-prefix rectangles retained from the Physical reroute fixture before repair.
+        let source = Input(unitsPerMicron: 1000, layers: [.init(id: "H", kind: .routing),
+            .init(id: "C", kind: .cut(lowerLayerID: "H", upperLayerID: "V")), .init(id: "V", kind: .routing)],
+            rectangles: [rectangle("pin:S/Y:0", 1050, 1050, 1350, 1350, layer: "H"),
+                rectangle("pin:G/A:1", 7050, 1050, 7350, 1350, layer: "H"),
+                rectangle("route:original:direct:2", 1050, 1050, 9550, 1150, layer: "H"),
+                rectangle("route:original:branch-h:4", 1050, 3050, 9550, 3150, layer: "H"),
+                rectangle("via:v1:5", 3000, 1000, 3200, 1200, layer: "H"),
+                rectangle("via:v2:8", 3000, 3000, 3200, 3200, layer: "H")],
+            terminals: [terminal("S/Y", ports: ["pin:S/Y:0"], gate: nil), terminal("G/A", ports: ["pin:G/A:1"], gate: 0.05)],
+            targetNetIDs: ["n"], rules: [.init(id: "sourceH", layerID: "H", basis: .surface, limit: .scalar(20))])
+        let result = try evaluate(source)
+        let witness = try #require(result.nonGateComponents.first)
+        #expect(result.nonGateComponents.count == 1 && witness.ruleID == "sourceH" && witness.stageLayerID == "H" && witness.netID == "n")
+        #expect(witness.componentRecordIDs == ["route:original:branch-h:4", "via:v2:8"] && witness.terminalIDs.isEmpty)
+        #expect(witness.reason == .noGateAtPrefix)
+        let measured = try #require(result.measurements.first)
+        #expect(result.measurements.count == 1)
+        #expect(measured.componentRecordIDs == ["pin:S/Y:0", "pin:G/A:1", "route:original:direct:2", "via:v1:5"])
+        #expect(measured.terminalIDs == ["G/A", "S/Y"] && measured.gateAreaSquareMicrons == 0.05)
+        #expect(measured.unionAreaDBU2 == 990_000 && measured.numeratorSquareMicrons == 0.99)
+        #expect(abs(measured.ratio - 19.8) < 1e-12 && measured.limit == 20 && result.passed)
+    }
+
+    @Test func nonGateWitnessSharesResultAndCumulativeStorageBudgets() throws {
+        let source = input([rectangle("a", 0, 0, 1, 1), rectangle("b", 3, 0, 4, 1)])
+        var oneResult = try NativeSourceAntennaBudget(limits: .init(maximumInputRecords: 1000, maximumResults: 1,
+            maximumWork: 1_000_000, maximumStorageEntries: 1_000_000))
+        do { _ = try NativeSourceAntennaEvaluator().evaluate(source, budget: &oneResult, isCancelled: { false }); Issue.record("Measurements and non-gate witnesses must share one result cap.") }
+        catch NativeSourceAntennaError.quota(let resource) { #expect(resource == "results") }
+        let cost = try evaluate(source)
+        var remaining = try budget(storage: cost.spentStorageEntries)
+        let retained = try NativeSourceAntennaEvaluator().evaluate(source, budget: &remaining, isCancelled: { false })
+        #expect(retained.nonGateComponents.count == 1 && remaining.spentStorageEntries == cost.spentStorageEntries)
+        do { _ = try NativeSourceAntennaEvaluator().evaluate(source, budget: &remaining, isCancelled: { false }); Issue.record("Non-gate output storage must remain cumulative.") }
+        catch NativeSourceAntennaError.quota { }
+        do { _ = try evaluate(input([rectangle("a", 0, 0, 1, 1)], terminals: [])); Issue.record("Non-gate-only coverage must remain unsupported.") }
         catch NativeSourceAntennaError.unsupported { }
     }
 

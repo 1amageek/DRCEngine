@@ -50,6 +50,7 @@ public struct NativeSourceAntennaEvaluator: NativeSourceAntennaEvaluating {
             guard !target.isEmpty, targets.insert(target).inserted else { throw .invalid("Duplicate/empty target.") }
         }
         var measurements: [NativeSourceAntennaResult.Measurement] = []
+        var nonGateComponents: [NativeSourceAntennaResult.NonGateComponent] = []
         for rule in input.rules {
             try check(&budget, isCancelled)
             guard !rule.id.isEmpty, ruleIDs.insert(rule.id).inserted, let stage = ranks[rule.layerID] else { throw .invalid("Unknown/duplicate source rule.") }
@@ -130,7 +131,11 @@ public struct NativeSourceAntennaEvaluator: NativeSourceAntennaEvaluating {
                     if input.rectangles[index].layerID == rule.layerID { try budget.storage(1); measured.append(index) }
                 }
                 if gate <= 0 {
-                    guard measured.isEmpty else { throw .unsupported("Measured target component lacks attached positive gate area.") }
+                    guard nonGateComponents.count < budget.limits.maximumResults - measurements.count else { throw .quota("results") }
+                    try budget.storage(members.count); try budget.sorting(ids.count); try budget.storage(1)
+                    let componentIDs = members.map { input.rectangles[$0].id }
+                    nonGateComponents.append(.init(ruleID: rule.id, stageLayerID: rule.layerID, netID: net,
+                        componentRecordIDs: componentIDs, terminalIDs: ids.sorted(), reason: .noGateAtPrefix))
                     continue
                 }
                 let geometry = try NativeSourceAntennaGeometry.union(input.rectangles, indices: measured, budget: &budget, isCancelled: isCancelled)
@@ -142,7 +147,7 @@ public struct NativeSourceAntennaEvaluator: NativeSourceAntennaEvaluating {
                 let positiveGeometry = rule.basis == .sidewall ? geometry.perimeter > 0 : geometry.area > 0
                 guard !positiveGeometry || numerator > 0 else { throw .unsupported("Positive antenna numerator underflows binary64.") }
                 guard numerator == 0 || ratio > 0 else { throw .unsupported("Positive antenna ratio underflows binary64.") }
-                guard measurements.count < budget.limits.maximumResults else { throw .quota("results") }
+                guard measurements.count < budget.limits.maximumResults - nonGateComponents.count else { throw .quota("results") }
                 try budget.storage(members.count); try budget.sorting(ids.count); try budget.storage(1)
                 let componentIDs = members.map { input.rectangles[$0].id }
                 measurements.append(.init(ruleID: rule.id, stageLayerID: rule.layerID, netID: net, componentRecordIDs: componentIDs,
@@ -152,7 +157,8 @@ public struct NativeSourceAntennaEvaluator: NativeSourceAntennaEvaluating {
             }
             guard covered == targets else { throw .unsupported("Target lacks numeric gate-bearing prefix coverage.") }
         }
-        return .init(measurements: measurements, spentWork: budget.spentWork-initialWork, spentStorageEntries: budget.spentStorageEntries-initialStorage)
+        return .init(measurements: measurements, nonGateComponents: nonGateComponents,
+                     spentWork: budget.spentWork-initialWork, spentStorageEntries: budget.spentStorageEntries-initialStorage)
     }
     private func check(_ budget: inout NativeSourceAntennaBudget, _ isCancelled: @Sendable () -> Bool) throws(NativeSourceAntennaError) {
         try NativeSourceAntennaGeometry.checkpoint(&budget, isCancelled)
