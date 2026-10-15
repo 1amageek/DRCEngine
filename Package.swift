@@ -64,7 +64,7 @@ let package = Package(
                 .product(name: "LayoutVerify", package: "semiconductor-layout"),
                 .product(name: "LayoutIO", package: "semiconductor-layout"),
             ],
-            exclude: ["DESIGN.md"],
+            exclude: ["DESIGN.md", "SourceAntenna/DESIGN.md"],
             resources: [.copy("Resources")]
         ),
         .target(name: "DRCParsers", dependencies: ["DRCCore"]),
