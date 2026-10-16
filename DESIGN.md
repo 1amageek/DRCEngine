@@ -107,6 +107,14 @@ success/refusal evidence. This is development evidence, not process qualificatio
 
 ## Dependency revision compatibility
 
+Layout `dff91543bde691909418d87a784ca2412323048b` adopts Mask
+`83c926044838fe12f579bc9d2526a8e55899fa60` and its separate strict DEF source
+intake. This package retains its existing DRCNative implementation and LayoutIO
+composition; the lower [Layout compatibility contract](../semiconductor-layout/DESIGN.md#dependency-revision-compatibility)
+owns that adoption. Native DRC regression with the exact normal dependency graph
+verifies consumption, without granting routed PEX admission or changing rules,
+geometry, process or qualification scope.
+
 Foundation `c952ac5` preserves the consumed Core, Foundation conversion and Crypto
 source trees; added Linux FileSystem support retains the existing macOS contract.
 Layout `fb5b979` and its Mask `272a877` dependency preserve production and test
