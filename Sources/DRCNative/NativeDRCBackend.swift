@@ -162,6 +162,9 @@ public struct NativeDRCBackend: DRCCancellableBackend {
             throw DRCError.invalidInput("Native DRC layout unit must not be empty.")
         }
 
+        guard !layout.rectangles.isEmpty else {
+            throw DRCError.invalidInput("Native DRC requires non-empty physical geometry.")
+        }
         var rectangleIDs: Set<String> = []
         for rectangle in layout.rectangles {
             guard !rectangle.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {

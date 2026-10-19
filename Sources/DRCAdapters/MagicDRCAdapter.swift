@@ -303,38 +303,27 @@ public struct MagicDRCAdapter: DRCCancellableBackend {
         cancellationCheck: DRCExecutionCancellationCheck?
     ) async throws -> TimedProcessResult {
         do {
-            return try await TimedProcessRunner(
-                timeoutSeconds: request.options.timeoutSeconds,
-                terminationGraceSeconds: 0.1,
-                pipeDrainGraceSeconds: 0.05
-            ).run(
-                process: process,
-                cancellationCheck: cancellationCheck
-            )
+            return try await runControlledProcess(process, timeoutSeconds: request.options.timeoutSeconds, cancellationCheck: cancellationCheck)
         } catch let error as TimedProcessError {
             switch error {
-            case .cancelled(_, let standardOutput, let standardError):
-                let output = [standardOutput, standardError]
-                    .filter { !$0.isEmpty }
-                    .joined(separator: "\n")
-                throw DRCError.cancelled(output.isEmpty ? "Magic DRC process was cancelled." : output)
-            case .cancellationCheckFailed(_, let message, let standardOutput, let standardError):
-                let output = [standardOutput, standardError, message]
-                    .filter { !$0.isEmpty }
-                    .joined(separator: "\n")
-                throw DRCError.backendFailed(output)
-            case .timedOut(_, let timeoutSeconds, let standardOutput, let standardError):
-                let output = [standardOutput, standardError]
-                    .filter { !$0.isEmpty }
-                    .joined(separator: "\n")
-                let suffix = output.isEmpty ? "" : "\n\(output)"
-                throw DRCError.timedOut(
-                    "Magic DRC process exceeded \(timeoutSeconds) seconds.\(suffix)"
-                )
-            case .invalidConfiguration(let message):
-                throw DRCError.invalidInput(message)
-            case .launchFailed(let executablePath, let message):
-                throw DRCError.backendFailed("Could not launch \(executablePath): \(message)")
+            case .invalidConfiguration(let message): throw DRCError.invalidInput(message)
+            case .launchFailed(let path, let message):
+                throw DRCError.backendFailed("Could not launch \(path): \(message)")
+            case .executionFailed(let failure):
+                if let cleanup = failure.cleanupHandle {
+                    do { try await cleanup.close(timeoutSeconds: 2) }
+                    catch {
+                        // Preserve the typed lower failure and its pending cleanup owner.
+                        throw TimedProcessError.executionFailed(failure)
+                    }
+                }
+                let output = [failure.standardOutput, failure.standardError]
+                    .filter { !$0.isEmpty }.joined(separator: "\n")
+                switch failure.cause {
+                case .cancelled: throw DRCError.cancelled(output)
+                case .timedOut(let seconds): throw DRCError.timedOut("Process exceeded \(seconds) seconds.\n\(output)")
+                default: throw DRCError.backendFailed("Process failed: \(failure.cause)\n\(output)")
+                }
             }
         }
     }
@@ -454,4 +443,44 @@ public struct MagicDRCAdapter: DRCCancellableBackend {
             return ["DRC_GDS": layoutPath]
         }
     }
+    private func runControlledProcess(_ process: Process, timeoutSeconds: Double,
+        cancellationCheck: DRCExecutionCancellationCheck?) async throws -> TimedProcessResult {
+        guard let executable = process.executableURL else {
+            throw DRCError.invalidInput("Process executable is required.")
+        }
+        let arguments = process.arguments ?? []
+        let environment = process.environment
+        let directory = process.currentDirectoryURL
+        let control = TimedProcessControl()
+        let runner = TimedProcessRunner(timeoutSeconds: timeoutSeconds,
+            terminationGraceSeconds: 0.1, pipeDrainGraceSeconds: 0.05,
+            maximumOutputByteCount: 16 * 1_024 * 1_024, cleanupTimeoutSeconds: 2)
+        return try await withThrowingTaskGroup(of: TimedProcessResult.self) { group in
+            group.addTask {
+                try await runner.run(executableURL: executable, arguments: arguments,
+                    environment: environment, workingDirectory: directory, control: control)
+            }
+            if let cancellationCheck {
+                group.addTask {
+                    var checking = true
+                    while !Task.isCancelled {
+                        if checking {
+                            do {
+                                if try await cancellationCheck() { control.requestCancellation(); checking = false }
+                            } catch {
+                                control.requestFailure(reason: error.localizedDescription)
+                                checking = false
+                            }
+                        }
+                        try await Task.sleep(for: .milliseconds(10))
+                    }
+                    throw CancellationError()
+                }
+            }
+            defer { group.cancelAll() }
+            guard let result = try await group.next() else { throw CancellationError() }
+            return result
+        }
+    }
+
 }

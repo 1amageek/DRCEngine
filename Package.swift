@@ -3,17 +3,17 @@ import PackageDescription
 
 let circuiteFoundationDependency: Package.Dependency = .package(
     url: "https://github.com/1amageek/CircuiteFoundation.git",
-    revision: "ae88104c556f5802819713ed741f5b2fffffc2d9"
+    revision: "5f132c58209123433e0e479e1ea61096e46061ba"
 )
 
 let signoffToolSupportDependency: Package.Dependency = .package(
     url: "https://github.com/1amageek/SignoffToolSupport.git",
-    exact: "26.812.0"
+    revision: "e15ea6cd60ca1957297aafbba839e51a478d735e"
 )
 
 let semiconductorLayoutDependency: Package.Dependency = .package(
     url: "https://github.com/1amageek/semiconductor-layout.git",
-    revision: "17278fb7340e98a7af5a960766083c0e0c39f69b"
+    revision: "8c66b7bd6b44cab884b75ded9788a4ec548a1919"
 )
 
 let package = Package(
@@ -64,7 +64,7 @@ let package = Package(
                 .product(name: "LayoutVerify", package: "semiconductor-layout"),
                 .product(name: "LayoutIO", package: "semiconductor-layout"),
             ],
-            exclude: ["DESIGN.md"],
+            exclude: ["DESIGN.md", "SourceAntenna/DESIGN.md"],
             resources: [.copy("Resources")]
         ),
         .target(name: "DRCParsers", dependencies: ["DRCCore"]),
@@ -97,6 +97,7 @@ let package = Package(
                 .product(name: "LayoutTech", package: "semiconductor-layout"),
                 .product(name: "LayoutIO", package: "semiconductor-layout"),
                 .product(name: "CircuiteFoundation", package: "CircuiteFoundation"),
+                .product(name: "SignoffToolSupport", package: "SignoffToolSupport"),
             ],
             exclude: ["DESIGN.md"]
         ),
@@ -132,6 +133,7 @@ let package = Package(
                 "DRCRuntime",
                 "DRCCore",
                 .product(name: "CircuiteFoundation", package: "CircuiteFoundation"),
+                .product(name: "SignoffToolSupport", package: "SignoffToolSupport"),
             ]
         ),
         .testTarget(

@@ -824,3 +824,12 @@ The committed regression corpora demonstrate Native and Magic backend behavior
 and CLI reproducibility. They are deliberately not independent foundry
 qualification; release claims require a distinct correlation corpus with
 retained artifacts and digests for both independently identified backends.
+
+## Public Native Prerequisite
+
+The exact public Foundation, SignoffToolSupport and Layout dependencies are
+recorded in [DESIGN.md](DESIGN.md#public-prerequisite-dependency-floor).
+This prerequisite retains the original `fc33b9d` source/tests and owned-code MIT
+license. Its finite native evidence runs the 13 original source-bound antenna
+geometry/process-law and typed-refusal tests with fixed Swift 6.4.0 and bounded
+caller resources. It does not grant foundry or whole-package qualification.

@@ -2,6 +2,7 @@ import Foundation
 import CryptoKit
 import Testing
 import DRCCore
+import CircuiteFoundationFoundation
 
 @Suite("DRC corpus observation verifier")
 struct DRCCorpusObservationVerifierTests {
@@ -62,6 +63,34 @@ struct DRCCorpusObservationVerifierTests {
             requireSignature: true,
             trustedPublicKey: DRCEd25519ArtifactSigner().publicKey
         ).isEmpty)
+
+        for version in DRCCorpusObservationExport.supportedSchemaVersions {
+            let accepted = try DRCCorpusObservationExport(schemaVersion: version,
+                reportPath: reportURL.lastPathComponent, reportSHA256: reportSHA256,
+                reportByteCount: UInt64(reportData.count), report: report).signed(using: signer)
+            #expect(try verifier.verify(accepted, reportURL: reportURL,
+                requireSignature: true, trustedPublicKey: signer.publicKey).isEmpty)
+        }
+        let unknown = try DRCCorpusObservationExport(schemaVersion: 99,
+            reportPath: reportURL.lastPathComponent, reportSHA256: reportSHA256,
+            reportByteCount: UInt64(reportData.count), report: report).signed(using: signer)
+        #expect(try verifier.verify(unknown, reportURL: reportURL,
+            requireSignature: true, trustedPublicKey: signer.publicKey).contains { $0.code == "unsupported-schema-version" })
+        for path in ["/tmp/report.json", "../report.json", "nested/../report.json"] {
+            #expect(throws: ArtifactLocationError.self) {
+                try DRCCorpusObservationExport(reportPath: path, reportSHA256: reportSHA256,
+                    reportByteCount: UInt64(reportData.count), report: report)
+            }
+        }
+        let outside = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(outside) }
+        let outsideReport = outside.appending(path: "outside.json")
+        try reportData.write(to: outsideReport)
+        try FileManager.default.createSymbolicLink(at: directory.appending(path: "escape.json"),
+            withDestinationURL: outsideReport)
+        let escaped = try DRCCorpusObservationExport(reportPath: "escape.json", reportSHA256: reportSHA256,
+            reportByteCount: UInt64(reportData.count), report: report)
+        #expect(throws: ArtifactLocationError.self) { try verifier.verify(escaped, reportURL: reportURL) }
     }
 
     private func sha256(_ data: Data) -> String {

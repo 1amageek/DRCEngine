@@ -64,6 +64,10 @@ Typed input is validated and admitted against the chosen backend before capture
 or backend I/O. Native standard-layout execution composes the lower physical and
 electrical contracts. Runtime checks result/request identity before persistence;
 artifact consumers verify bytes and request commitments before using evidence.
+Mutable input bytes are always copied into content-addressed retained locations,
+including inputs inside the output directory. Each run has unique report/manifest
+names; failed publication removes its unpublished output files and reports cleanup
+failure explicitly. Per-run state remains local; prior artifact bytes survive retry.
 
 ## State, Ownership, and Lifecycle
 Profile and capability are immutable values. Backend/runtime owners retain their
@@ -85,3 +89,84 @@ The [same-candidate owner](../Xcircuite/Tests/PhysicalInverterPhysicalCandidateF
 executes the original 92 PATH mask through all five feedback stages and subsequent
 human review, CAS and retention/collection. These are native CPU proofs; they do
 not establish foundry/process/corner, distributed-RC, Metal, WASM or Embedded qualification.
+
+## Corpus observation contract
+
+The observation exporter and verifier share current schema version 2. The existing
+version-1 value representation remains explicitly accepted alongside version 2;
+unknown versions refuse verification. Acceptance does not add decoding support for
+an unavailable older Foundation artifact representation. Report content identity
+is independent of its workspace-relative locator. Export validates locator bytes;
+verification resolves the locator within the actual report directory, rejects
+symlink escape and compares the canonical supplied report URL. Signed payload,
+report digest/byte count and observation agreement remain required.
+
+[DRCCorpusObservationVerifierTests](Tests/DRCCLICoreTests/DRCCorpusObservationVerifierTests.swift)
+and signed/failed-corpus CLI regressions own version, locator, tamper and signature
+success/refusal evidence. This is development evidence, not process qualification.
+
+## Historical Dependency Revision Compatibility
+
+Layout `dff91543bde691909418d87a784ca2412323048b` adopts Mask
+`83c926044838fe12f579bc9d2526a8e55899fa60` and its separate strict DEF source
+intake. This package retains its existing DRCNative implementation and LayoutIO
+composition; the lower [Layout compatibility contract](../semiconductor-layout/DESIGN.md#dependency-revision-compatibility)
+owns that adoption. Native DRC regression with the exact normal dependency graph
+verifies consumption, without granting routed PEX admission or changing rules,
+geometry, process or qualification scope.
+
+Foundation `c952ac5` preserves the consumed Core, Foundation conversion and Crypto
+source trees; added Linux FileSystem support retains the existing macOS contract.
+Layout `fb5b979` and its Mask `272a877` dependency preserve production and test
+sources from the previously verified `f66c9b0` and `c00511a` revisions.
+At compatibility adoption `3e542de`, DRCEngine production and test sources remained
+unchanged from `122f5a7`. Subsequent failure forwarding is owned by
+[DRCRuntime](Sources/DRCRuntime/DESIGN.md), with its separate
+[Runtime proof](../.verification/runs/s3-stageIII-20261013-2e1f3af7/drcr-engine-failure/completion.json).
+Native adoption verifies clean standard-mask execution and exact-geometry refusal
+through the existing backend and actual CLI, retaining published artifact byte
+integrity. Existing rule and corpus evidence retains its original scope.
+Exact pins, source hashes and consuming results belong to the
+[compatibility evidence](../.verification/runs/s3-stageIII-20261013-2e1f3af7/s3m-drc/completion.json).
+This is macOS CPU compatibility, not process, Metal or release qualification.
+
+## Source Distribution Boundary
+
+The root MIT license applies to this package's owned source and documentation,
+with explicit owner authorization. Third-party source, dependency licenses,
+external tools, model/PDK inputs and their original notices retain their own
+terms; this grant does not relicense those materials. Existing source and
+resource bytes and any third-party headers remain intact.
+
+This isolated source selection does not establish dependency availability,
+execution qualification or process/signoff readiness. Dependency revision
+alignment and the consuming public-graph verification are separate gates.
+
+## Public Prerequisite Dependency Floor
+
+This source selection preserves all production, test, fixture and resource bytes
+and modes at `fc33b9d175c7c39966d88ede6861c195168fca87`. Only exact public
+dependency pins, generated lock, distribution documentation and the authorized
+owned-code MIT license differ from the selected source. Original third-party
+headers, resources and dependency licenses retain their authority.
+
+| Dependency | Public exact revision |
+|---|---|
+| CircuiteFoundation | `5f132c58209123433e0e479e1ea61096e46061ba` |
+| SignoffToolSupport | `e15ea6cd60ca1957297aafbba839e51a478d735e` |
+| semiconductor-layout | `8c66b7bd6b44cab884b75ded9788a4ec548a1919` |
+
+Fresh canonical HTTPS resolution must use clean source-control checkouts without
+local paths, mirrors or edited overrides. The generated lock records the actual
+transitive public mask, Crypto and ASN1 revisions. This adoption changes no
+numerical law, typed admission, result model, quota or cancellation contract.
+
+The finite native prerequisite profile compiles/links the original DRCNative test
+product and executes only the 13 original `SourceAntennaTests`. They exercise
+exact integer rectangle union/area/perimeter, fabrication-prefix connectivity,
+terminal identity, scalar/PWL laws, no-gate witnesses, overflow/underflow and
+cumulative budget/cancellation refusal. The owning numerical contract remains
+[SourceAntenna](Sources/DRCNative/SourceAntenna/DESIGN.md); callers still prove
+source completeness and physical input projection. No foundry signoff, external
+oracle correlation, full DRC/CLI lifecycle, Metal/editor or whole-package
+production qualification follows from this finite prerequisite evidence.

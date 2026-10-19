@@ -2235,3 +2235,17 @@ struct NativeDRCBackendTests {
         return url
     }
 }
+
+
+extension NativeDRCBackendTests {
+    @Test func nativeGateEmptyGeometryRefusesInsteadOfPassing() async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { do { try FileManager.default.removeItem(at: directory) } catch { Issue.record(error) } }
+        let url = try writeLayout(NativeDRCLayout(technologyID: "fixture", topCell: "TOP",
+            rectangles: [], rules: [.init(id: "width", kind: .minimumWidth, layer: "m1", value: 1)]), in: directory)
+        await #expect(throws: DRCError.self) {
+            try await NativeDRCBackend().run(DRCRequest(layoutURL: url, topCell: "TOP",
+                backendSelection: .init(backendID: "native")))
+        }
+    }
+}

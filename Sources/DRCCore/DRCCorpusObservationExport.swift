@@ -1,7 +1,10 @@
 import Foundation
 import CircuiteFoundation
+import CircuiteFoundationFoundation
 
 public struct DRCCorpusObservationExport: Sendable, Hashable, Codable {
+    public static let currentSchemaVersion = 2
+    public static let supportedSchemaVersions: Set<Int> = [1, 2]
     public struct ObservationSet: Sendable, Hashable, Codable {
         public let acceptanceCriteriaID: String?
         public let observedMetrics: [String: Double]
@@ -64,7 +67,7 @@ public struct DRCCorpusObservationExport: Sendable, Hashable, Codable {
     }
 
     public init(
-        schemaVersion: Int = 2,
+        schemaVersion: Int = DRCCorpusObservationExport.currentSchemaVersion,
         reportPath: String,
         reportSHA256: String,
         reportByteCount: UInt64,
@@ -73,6 +76,7 @@ public struct DRCCorpusObservationExport: Sendable, Hashable, Codable {
         observedAt: Date = Date(),
         signature: DRCArtifactSignature? = nil
     ) throws {
+        _ = try ArtifactLocation(workspaceRelativePath: reportPath)
         self.schemaVersion = schemaVersion
         self.reportPath = reportPath
         self.reportArtifact = try ArtifactReference(
