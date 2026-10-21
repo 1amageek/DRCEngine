@@ -833,3 +833,12 @@ This prerequisite retains the original `fc33b9d` source/tests and owned-code MIT
 license. Its finite native evidence runs the 13 original source-bound antenna
 geometry/process-law and typed-refusal tests with fixed Swift 6.4.0 and bounded
 caller resources. It does not grant foundry or whole-package qualification.
+
+
+The Foundation 26.1021.1 metadata successor preserves the public `09419c20`
+implementation, tests, resources and licenses. Its current dependency floor and
+fresh six-dependency canonical lock are described in
+[DESIGN.md](DESIGN.md#foundation-2610211-metadata-successor). This pin-only
+qualification adds no runtime evidence: the 13-test result above retains its
+original Foundation 26.1021.0 graph, while the final Physical consumer owns
+behavioral qualification of the new composed public graph.

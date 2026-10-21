@@ -152,11 +152,13 @@ headers, resources and dependency licenses retain their authority.
 
 | Dependency | Public exact revision |
 |---|---|
-| CircuiteFoundation | exact `26.1021.0` |
+| CircuiteFoundation | exact `26.1021.1` (`7b5ab9cfcd89eccd04e98fb8355bd8ed4d5596c3`) |
 | SignoffToolSupport | `e15ea6cd60ca1957297aafbba839e51a478d735e` |
-| semiconductor-layout | `11f1b45af482fc391adf7f3d3e81b58c8d3d8c3f` |
+| semiconductor-layout | `3dc3e731cdf7135ee6285a36c16e7caafd6cd9bf` |
 
-This stable successor starts from the sole public parent
+### Historical Stable Dependency Alignment (26.1021.0)
+
+The prior stable successor started from the sole public parent
 `05724746320b56c41fc40c1bfe3366015ad54d65`. It preserves all implementation,
 test, resource, license and file-mode bytes. The Foundation stable release is
 selected above together with the published matching Layout successor. Canonical
@@ -179,3 +181,22 @@ cumulative budget/cancellation refusal. The owning numerical contract remains
 source completeness and physical input projection. No foundry signoff, external
 oracle correlation, full DRC/CLI lifecycle, Metal/editor or whole-package
 production qualification follows from this finite prerequisite evidence.
+
+## Foundation 26.1021.1 Metadata Successor
+
+This successor starts from public parent
+`09419c209f05c1a495a835ee309cd1f10f40b3c5`. It preserves all 226 nonmetadata
+tracked entries, including production, tests, resources, licenses and modes.
+Only this design, README, the existing Foundation/Layout dependency literals and
+the generated lock change. SignoffToolSupport remains unchanged. No dependency,
+numerical law, API, schema, quota or cancellation behavior is added.
+
+Fresh canonical HTTPS resolution establishes the six-dependency graph using the
+public revisions in the current floor table, without path dependencies, mirrors
+or edited checkouts. The generated lock is evidence of that resolved graph.
+The prior 13 SourceAntenna test declarations retain their original Foundation
+26.1021.0 graph and finite scope; this metadata qualification runs no build or
+runtime test and does not relabel that evidence as a new-graph execution.
+The final Physical consumer owns composed behavioral qualification on its new
+public graph. Publication requires source/mode preservation, canonical graph
+verification and review of the four metadata paths before a normal main push.
