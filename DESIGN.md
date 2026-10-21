@@ -152,9 +152,18 @@ headers, resources and dependency licenses retain their authority.
 
 | Dependency | Public exact revision |
 |---|---|
-| CircuiteFoundation | `5f132c58209123433e0e479e1ea61096e46061ba` |
+| CircuiteFoundation | exact `26.1021.0` |
 | SignoffToolSupport | `e15ea6cd60ca1957297aafbba839e51a478d735e` |
-| semiconductor-layout | `8c66b7bd6b44cab884b75ded9788a4ec548a1919` |
+| semiconductor-layout | `11f1b45af482fc391adf7f3d3e81b58c8d3d8c3f` |
+
+This stable successor starts from the sole public parent
+`05724746320b56c41fc40c1bfe3366015ad54d65`. It preserves all implementation,
+test, resource, license and file-mode bytes. The Foundation stable release is
+selected above together with the published matching Layout successor. Canonical
+resolution must establish this exact public graph before focused qualification.
+The tracked lock is regenerated from that graph, rather than edited by hand.
+Existing finite numerical
+evidence retains its original scope; it does not prove the new graph compiles.
 
 Fresh canonical HTTPS resolution must use clean source-control checkouts without
 local paths, mirrors or edited overrides. The generated lock records the actual
