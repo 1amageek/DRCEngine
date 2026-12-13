@@ -68,3 +68,9 @@ through `close`. This is failure composition evidence, not external-tool or proc
 qualification. Native success, ordinary deadline normalization and backend refusal
 remain focused regression owners. Support owns cleanup synchronization and process
 group semantics; no new Runtime mutable state or target-specific isolation is added.
+
+For an explicit generated-fixture profile the same unit transfer applies.
+The generator owns the new document and expresses dimensions in micrometers.
+The technology owns the database scale. The external input branch bypasses
+generation. Rule constants in the built-in profile and the file fixture use
+the physical areas from the pinned deck identified in the package spec.

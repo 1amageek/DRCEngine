@@ -33,7 +33,7 @@
       "layerID": { "name": "MET1", "purpose": "drawing" },
       "maskColors": [],
       "maxDensity": 1,
-      "minArea": 0,
+      "minArea": 0.083,
       "minDensity": 0,
       "minEnclosedArea": 0.14,
       "minSpacing": 0.14,
@@ -57,7 +57,7 @@
       "layerID": { "name": "MET2", "purpose": "drawing" },
       "maskColors": [],
       "maxDensity": 1,
-      "minArea": 0,
+      "minArea": 0.0676,
       "minDensity": 0,
       "minEnclosedArea": 0.14,
       "minSpacing": 0.14,
@@ -251,7 +251,7 @@
   "minimumCutRules": [],
   "spacingRules": [],
   "units": {
-    "dbuPerMicron": 1000
+    "scale": 2000
   },
   "vias": []
 }

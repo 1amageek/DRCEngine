@@ -904,7 +904,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicVIA3WidthViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-via3-width-violation.gds",
@@ -918,7 +918,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicVIA3WidthClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-via3-width-clean.gds",
@@ -932,7 +932,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicVIA3SpacingClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-via3-spacing-clean.gds",
@@ -957,7 +957,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicVIA3Metal3EnclosureViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-via3-met3-enclosure-violation.gds",
@@ -971,7 +971,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicVIA3Metal3EnclosureClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-via3-met3-enclosure-clean.gds",
@@ -986,7 +986,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicVIA3Metal4EnclosureViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-via3-met4-enclosure-violation.gds",
@@ -1000,7 +1000,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicVIA3Metal4EnclosureClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-via3-met4-enclosure-clean.gds",
@@ -1015,7 +1015,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4WidthViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-width-violation.gds",
@@ -1029,7 +1029,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4WidthClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-width-clean.gds",
@@ -1044,7 +1044,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4SpacingViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-spacing-violation.gds",
@@ -1058,7 +1058,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4SpacingClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-spacing-clean.gds",
@@ -1073,7 +1073,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4AreaViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-area-violation.gds",
@@ -1087,7 +1087,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4AreaClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-area-clean.gds",
@@ -1102,7 +1102,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4AngleViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-angle-violation.gds",
@@ -1116,7 +1116,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4AngleClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-angle-clean.gds",
@@ -1131,7 +1131,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4WideSpacingViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-wide-spacing-violation.gds",
@@ -1145,7 +1145,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4WideSpacingClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-wide-spacing-clean.gds",
@@ -1163,7 +1163,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4LargeAttachedSpacingViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-large-attached-spacing-violation.gds",
@@ -1180,7 +1180,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal4LargeAttachedSpacingClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met4-large-attached-spacing-clean.gds",
@@ -1198,7 +1198,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicVIA4WidthViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-via4-width-violation.gds",
@@ -1215,7 +1215,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicVIA4WidthClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-via4-width-clean.gds",
@@ -1268,7 +1268,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal5WidthViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met5-width-violation.gds",
@@ -1282,7 +1282,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal5WidthClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met5-width-clean.gds",
@@ -1297,7 +1297,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal5SpacingViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met5-spacing-violation.gds",
@@ -1311,7 +1311,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal5SpacingClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met5-spacing-clean.gds",
@@ -1326,7 +1326,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal5AreaViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met5-area-violation.gds",
@@ -1340,7 +1340,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal5AreaClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met5-area-clean.gds",
@@ -1355,7 +1355,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal5AngleViolation",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met5-angle-violation.gds",
@@ -1369,7 +1369,7 @@
       "generatedLayoutFixture" : {
         "format" : "gds",
         "kind" : "sky130MagicMetal5AngleClean",
-        "technologyPath" : "sky130-magic-gds-export-profile.json"
+        "technologyPath" : "../ExternalOracle/sky130-magic-gds-export-profile.json"
       },
       "layoutFormat" : "gds",
       "layoutPath" : "generated/sky130-magic-met5-angle-clean.gds",

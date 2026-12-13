@@ -220,6 +220,16 @@ struct DRCCorpusGeneratedLayoutFactory: Sendable {
                 cellName: "SKY130_MET2_AREA_CLEAN",
                 metalSize: LayoutSize(width: 0.40, height: 0.40)
             )
+        case "sky130MagicMetal2AreaBelow":
+            return generatedSky130MagicMetal2AreaDocument(
+                cellName: "SKY130_MET2_AREA_BELOW",
+                metalSize: LayoutSize(width: 0.255, height: 0.26)
+            )
+        case "sky130MagicMetal2AreaEqual":
+            return generatedSky130MagicMetal2AreaDocument(
+                cellName: "SKY130_MET2_AREA_EQUAL",
+                metalSize: LayoutSize(width: 0.26, height: 0.26)
+            )
         case "sky130MagicMetal2AngleViolation":
             return generatedSky130MagicMetal2AngleDocument(
                 cellName: "SKY130_MET2_ANGLE_VIOLATION",

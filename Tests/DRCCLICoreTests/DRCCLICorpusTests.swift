@@ -414,14 +414,75 @@ extension DRCCLIOptionsTests {
         })
     }
 
+    @Test func generatedMetalAreaBoundaryAndFileScaleUseNativeRules() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(root) }
+        let profile = "sky130-magic-gds-export-profile.json"
+        let source = fixtureExternalOracleSpecURL(profile)
+        let local = root.appending(path: profile)
+        let profileBytes = try Data(contentsOf: source)
+        try profileBytes.write(to: local)
+        let cases = [
+            DRCCorpusCase(
+                caseID: "below", layoutPath: "below.gds", topCell: "SKY130_MET2_AREA_BELOW",
+                layoutFormat: .gds,
+                generatedLayoutFixture: DRCGeneratedLayoutFixture(
+                    kind: "sky130MagicMetal2AreaBelow", technology: "sky130MagicMetal1"
+                ),
+                backendID: "native-gds", expectedPassed: false,
+                expectedActiveErrorRuleIDs: ["layer.MET2.drawing.minArea"]
+            ),
+            DRCCorpusCase(
+                caseID: "equal", layoutPath: "equal.gds", topCell: "SKY130_MET2_AREA_EQUAL",
+                layoutFormat: .gds,
+                generatedLayoutFixture: DRCGeneratedLayoutFixture(
+                    kind: "sky130MagicMetal2AreaEqual", technology: "sky130MagicMetal1"
+                ),
+                backendID: "native-gds", expectedPassed: true
+            ),
+            DRCCorpusCase(
+                caseID: "file", layoutPath: "file.gds", topCell: "SKY130_MET4_WIDE_SPACING_VIOLATION",
+                layoutFormat: .gds,
+                generatedLayoutFixture: DRCGeneratedLayoutFixture(
+                    kind: "sky130MagicMetal4WideSpacingViolation", technologyPath: profile
+                ),
+                backendID: "native-gds", expectedPassed: false,
+                expectedActiveErrorRuleIDs: ["layer.MET4.drawing.wideSpacing"]
+            ),
+        ]
+        let specURL = root.appending(path: "boundary.json")
+        try writeJSON(DRCCorpusSpec(cases: cases), to: specURL)
+        let output = root.appending(path: "output")
+        let status = await DRCCLI.run(arguments: [
+            "--corpus", specURL.path(percentEncoded: false), "--out", output.path(percentEncoded: false),
+        ])
+        #expect(status == 0)
+        let bytes = try Data(contentsOf: output.appending(path: "drc-corpus-report.json"))
+        let report = try JSONDecoder().decode(DRCCorpusReport.self, from: bytes)
+        #expect(report.matchedCaseCount == cases.count)
+        let retained = try Data(contentsOf: local)
+        #expect(retained == profileBytes)
+    }
+
     @Test func nativeMagicCorrelationCorpusDeclaresIndependentBackendsAndRuleAssertions() throws {
         let specURL = fixtureExternalOracleSpecURL("drc-native-magic-correlation-corpus.json")
         let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: Data(contentsOf: specURL))
         try spec.validate()
 
-        #expect(spec.cases.count == 6)
+        #expect(spec.cases.count == 40)
         #expect(spec.acceptanceCriteria.requireIndependentOracle)
-        #expect(spec.acceptanceCriteria.minimumOracleCaseCount == 6)
+        #expect(spec.acceptanceCriteria.minimumOracleCaseCount == spec.cases.count)
+        let ruleTags = spec.acceptanceCriteria.requiredCoverageTags.filter { $0.hasSuffix(".external-oracle") }
+        #expect(ruleTags.count == 19)
+        for tag in ruleTags {
+            let cases = spec.cases.filter { $0.coverageTags.contains(tag) }
+            #expect(cases.contains {
+                $0.expectedPassed && $0.expectedActiveErrorRuleIDs.isEmpty && $0.expectedOracleActiveErrorRuleIDs == []
+            })
+            #expect(cases.contains {
+                !$0.expectedPassed && $0.expectedActiveErrorRuleIDs.count == 1 && $0.expectedOracleActiveErrorRuleIDs?.count == 1
+            })
+        }
         #expect(spec.cases.allSatisfy { $0.backendID == "native-gds" })
         #expect(spec.cases.allSatisfy { $0.oracleBackendID == "magic" })
         #expect(spec.cases.allSatisfy { $0.expectedOracleActiveErrorRuleIDs != nil })

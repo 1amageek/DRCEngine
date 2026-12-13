@@ -40,9 +40,7 @@ struct DRCCorpusGeneratedInputFactory: Sendable {
             in: generatedDirectory
         )
         var document = try DRCCorpusGeneratedLayoutFactory().document(for: fixture)
-        if fixture.technologyPath == nil {
-            document.units = technology.units
-        }
+        document.units = technology.units
         if layoutFormat == .nativeJSON {
             try LayoutDocumentSerializer().encodeDocument(document).write(to: layoutURL, options: [.atomic])
         } else {
