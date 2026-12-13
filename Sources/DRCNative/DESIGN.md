@@ -57,3 +57,12 @@ Read at most the byte limit plus one, count all implied shapes before
 appending, and poll task cancellation between records. The limit covers
 the importer. Execution provenance and downstream DRC retain their own
 bounds. Missing or unsupported records fail before a verdict.
+
+### Exact edge admission
+
+The pinned LayoutVerify [edge contract](../../../semiconductor-layout/Sources/LayoutVerify/ExactDRCGeometry/DESIGN.md)
+owns the isolated angle decision. DRCEngine passes the complete technology
+and geometry unchanged and keeps all other rule paths on the full kernel.
+Independent correlation uses a dedicated file profile per metal with the
+same physical mapping as the export profile. The retained report must
+distinguish angle violations from unsupported geometry diagnostics.

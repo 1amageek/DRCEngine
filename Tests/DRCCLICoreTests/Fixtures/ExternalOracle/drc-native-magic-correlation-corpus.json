@@ -7,11 +7,16 @@
     "minimumPassRate" : 1,
     "minimumDurationBudgetPassRate" : 1,
     "minimumOracleAgreementRate" : 1,
-    "minimumOracleCaseCount" : 102,
+    "minimumOracleCaseCount" : 112,
     "requireIndependentOracle" : true,
     "allowPrimaryExecutionFailures" : false,
     "allowOracleExecutionFailures" : false,
     "requiredCoverageTags" : [
+      "drc.angle.external-oracle",
+      "drc.angle.met2.external-oracle",
+      "drc.angle.met3.external-oracle",
+      "drc.angle.met4.external-oracle",
+      "drc.angle.met5.external-oracle",
       "drc.area",
       "drc.area.external-oracle",
       "drc.area.met2.external-oracle",
@@ -1599,6 +1604,171 @@
       "technologyPath" : "sky130-magic-paint-profile.json",
       "oracleBackendID" : "magic",
       "expectedOracleActiveErrorRuleIDs" : []
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met1-angle-violation",
+      "coverageTags" : ["diagnostic.rule-id", "drc.angle", "drc.angle.external-oracle", "drc.angle.fail", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal1AngleViolation",
+        "technologyPath" : "sky130-met1-angles.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-magic-met1-angle-violation.gds",
+      "topCell" : "SKY130_MET1_ANGLE_VIOLATION",
+      "expectedOracleActiveErrorRuleIDs" : ["x.3a"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET1.drawing.angle"],
+      "oracleBackendID" : "magic"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met1-angle-clean",
+      "coverageTags" : ["drc.angle", "drc.angle.external-oracle", "drc.angle.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal1AngleClean",
+        "technologyPath" : "sky130-met1-angles.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-magic-met1-angle-clean.gds",
+      "topCell" : "SKY130_MET1_ANGLE_CLEAN",
+      "expectedOracleActiveErrorRuleIDs" : [],
+      "oracleBackendID" : "magic"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met2-angle-violation",
+      "coverageTags" : ["diagnostic.rule-id", "drc.angle", "drc.angle.fail", "drc.angle.met2", "drc.angle.met2.external-oracle", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal2AngleViolation",
+        "technologyPath" : "sky130-met2-angles.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-magic-met2-angle-violation.gds",
+      "topCell" : "SKY130_MET2_ANGLE_VIOLATION",
+      "expectedOracleActiveErrorRuleIDs" : ["x.3a"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET2.drawing.angle"],
+      "oracleBackendID" : "magic"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met2-angle-clean",
+      "coverageTags" : ["drc.angle", "drc.angle.met2", "drc.angle.met2.external-oracle", "drc.angle.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal2AngleClean",
+        "technologyPath" : "sky130-met2-angles.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-magic-met2-angle-clean.gds",
+      "topCell" : "SKY130_MET2_ANGLE_CLEAN",
+      "expectedOracleActiveErrorRuleIDs" : [],
+      "oracleBackendID" : "magic"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met3-angle-violation",
+      "coverageTags" : ["diagnostic.rule-id", "drc.angle", "drc.angle.fail", "drc.angle.met3", "drc.angle.met3.external-oracle", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal3AngleViolation",
+        "technologyPath" : "sky130-met3-angles.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-magic-met3-angle-violation.gds",
+      "topCell" : "SKY130_MET3_ANGLE_VIOLATION",
+      "expectedOracleActiveErrorRuleIDs" : ["x.3a"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET3.drawing.angle"],
+      "oracleBackendID" : "magic"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met3-angle-clean",
+      "coverageTags" : ["drc.angle", "drc.angle.met3", "drc.angle.met3.external-oracle", "drc.angle.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal3AngleClean",
+        "technologyPath" : "sky130-met3-angles.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-magic-met3-angle-clean.gds",
+      "topCell" : "SKY130_MET3_ANGLE_CLEAN",
+      "expectedOracleActiveErrorRuleIDs" : [],
+      "oracleBackendID" : "magic"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met4-angle-violation",
+      "coverageTags" : ["diagnostic.rule-id", "drc.angle", "drc.angle.fail", "drc.angle.met4", "drc.angle.met4.external-oracle", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal4AngleViolation",
+        "technologyPath" : "sky130-met4-angles.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-magic-met4-angle-violation.gds",
+      "topCell" : "SKY130_MET4_ANGLE_VIOLATION",
+      "expectedOracleActiveErrorRuleIDs" : ["x.3a"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET4.drawing.angle"],
+      "oracleBackendID" : "magic"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met4-angle-clean",
+      "coverageTags" : ["drc.angle", "drc.angle.met4", "drc.angle.met4.external-oracle", "drc.angle.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal4AngleClean",
+        "technologyPath" : "sky130-met4-angles.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-magic-met4-angle-clean.gds",
+      "topCell" : "SKY130_MET4_ANGLE_CLEAN",
+      "expectedOracleActiveErrorRuleIDs" : [],
+      "oracleBackendID" : "magic"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met5-angle-violation",
+      "coverageTags" : ["diagnostic.rule-id", "drc.angle", "drc.angle.fail", "drc.angle.met5", "drc.angle.met5.external-oracle", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal5AngleViolation",
+        "technologyPath" : "sky130-met5-angles.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-magic-met5-angle-violation.gds",
+      "topCell" : "SKY130_MET5_ANGLE_VIOLATION",
+      "expectedOracleActiveErrorRuleIDs" : ["x.3a"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET5.drawing.angle"],
+      "oracleBackendID" : "magic"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met5-angle-clean",
+      "coverageTags" : ["drc.angle", "drc.angle.met5", "drc.angle.met5.external-oracle", "drc.angle.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal5AngleClean",
+        "technologyPath" : "sky130-met5-angles.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-magic-met5-angle-clean.gds",
+      "topCell" : "SKY130_MET5_ANGLE_CLEAN",
+      "expectedOracleActiveErrorRuleIDs" : [],
+      "oracleBackendID" : "magic"
     }
   ]
 }

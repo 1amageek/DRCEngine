@@ -139,3 +139,13 @@ at the same path, and replay of a legacy normalized technology.
 A resume with required antenna rules must satisfy the same admission as
 a fresh run. A prior clean verdict without proof of the policy cannot
 authorize reuse when the caller requires explicit antenna rules.
+
+## Independent metal edge correlation
+
+Use the ten unchanged Metal1 through Metal5 angle geometries from the
+Magic golden cases. Evaluate each with an explicit angle-only technology
+derived from its 45-degree x.3a rule and physical layer map. No other
+correlation or production deck loses any rule. Require the native angle
+identifier and x.3a on violations, empty IDs on clean cases, both retained
+inputs, and independent Magic execution. The paired verdict covers only
+the isolated angle check. Keep rejecting unsupported multi-rule polygons.

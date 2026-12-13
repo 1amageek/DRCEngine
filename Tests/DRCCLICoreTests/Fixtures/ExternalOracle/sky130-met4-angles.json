@@ -1,0 +1,52 @@
+{
+  "antennaRules": [],
+  "contacts": [],
+  "derivedLayerRules": [],
+  "enclosureRules": [],
+  "exactOverlapRules": [],
+  "extensionRules": [],
+  "forbiddenLayerRules": [],
+  "grid": 0.005,
+  "layerRules": [
+    {
+      "allowedAngleStepDegrees": 45,
+      "layerID": {
+        "name": "MET4",
+        "purpose": "drawing"
+      },
+      "maskColors": [],
+      "maxDensity": 1,
+      "minArea": 0,
+      "minDensity": 0,
+      "minSpacing": 0,
+      "minWidth": 0,
+      "requiresRectangular": false
+    }
+  ],
+  "layers": [
+    {
+      "color": {
+        "alpha": 1,
+        "blue": 0.35,
+        "green": 0.55,
+        "red": 0.85
+      },
+      "displayName": "Sky130 Metal4",
+      "fillPattern": "forwardDiagonal",
+      "gdsDatatype": 20,
+      "gdsLayer": 71,
+      "id": {
+        "name": "MET4",
+        "purpose": "drawing"
+      },
+      "preferredDirection": "vertical",
+      "visibleByDefault": true
+    }
+  ],
+  "minimumCutRules": [],
+  "spacingRules": [],
+  "units": {
+    "scale": 2000
+  },
+  "vias": []
+}
