@@ -345,19 +345,19 @@ extension NativeDRCBackend {
         let rule = context.rule
         return DRCDiagnostic(
             severity: .error,
-            message: "\(violation.netDescription) between \(context.lowerLayer) and \(context.upperLayer) has \(violation.connectingCuts.count) \(rule.layer) cut(s), below minimum \(context.requiredCutCount)",
+            message: "\(violation.netDescription) between \(context.lowerLayer) and \(context.upperLayer) has \(violation.openingCount) \(rule.layer) cut(s), below minimum \(context.requiredCutCount)",
             ruleID: rule.id,
             count: 1,
             kind: "minimumCut",
             layer: rule.layer,
-            measured: Double(violation.connectingCuts.count),
+            measured: Double(violation.openingCount),
             required: Double(context.requiredCutCount),
             unit: "cut",
             region: violation.region,
             relatedShapeIDs: violation.relatedShapeIDs,
             relatedViaIDs: violation.relatedViaIDs,
             relatedNetIDs: violation.relatedNetIDs,
-            suggestedFix: "Add \(context.requiredCutCount - violation.connectingCuts.count) \(rule.layer) cut(s) for \(violation.fixSubject) or relax the minimum cut rule.",
+            suggestedFix: "Add \(context.requiredCutCount - violation.openingCount) \(rule.layer) cut(s) for \(violation.fixSubject) or relax the minimum cut rule.",
             rawLine: "MIN_CUT layer=\(rule.layer) lowerLayer=\(context.lowerLayer) upperLayer=\(context.upperLayer) net=\(violation.rawNetValue) cuts=\(violation.relatedViaIDs.joined(separator: ","))"
         )
     }

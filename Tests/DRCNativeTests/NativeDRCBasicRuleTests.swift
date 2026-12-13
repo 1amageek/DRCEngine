@@ -426,6 +426,47 @@ struct NativeDRCBasicRuleTests {
         }
     }
 
+    @Test func minimumCutCountsPhysicalOpenings() async throws {
+        let directory = try makeNativeDRCTemporaryDirectory()
+        func cut(_ id: String, _ x: Double, _ y: Double = 0, net: String? = nil) -> NativeDRCRectangle {
+            NativeDRCRectangle(id: id, layer: "V1", xMin: x, yMin: y, xMax: x + 1, yMax: y + 1, netID: net)
+        }
+        let conductors = ["M1", "M2"].map {
+            NativeDRCRectangle(id: $0, layer: $0, xMin: 0, yMin: 0, xMax: 5, yMax: 4, netID: "A")
+        }
+        let first = cut("a", 0)
+        let last = cut("b", 2)
+        let bridge = cut("c", 1)
+        let cases: [([NativeDRCRectangle], Int)] = [
+            ([first, cut("b", 0)], 1),
+            ([first, cut("b", 0.5)], 1),
+            ([first, bridge], 1),
+            ([first, last, bridge], 1),
+            ([last, bridge, first], 1),
+            ([first, cut("b", 1, 1)], 2),
+            ([first, cut("b", Double(1).nextUp)], 2),
+            ([first, last, cut("c", 1, net: "B")], 2),
+        ]
+        for (cuts, count) in cases {
+            let layout = NativeDRCLayout(
+                technologyID: "test", topCell: "inv", rectangles: conductors + cuts,
+                rules: [NativeDRCRule(id: "via.minimumCut", kind: .minimumCut, layer: "V1",
+                                      value: 2, lowerLayer: "M1", upperLayer: "M2")]
+            )
+            let url = try writeNativeDRCLayout(layout, in: directory)
+            let request = DRCRequest(layoutURL: url, topCell: "inv",
+                                     backendSelection: DRCBackendSelection(backendID: "native"))
+            let execution = try await NativeDRCBackend().run(request)
+            #expect(execution.result.passed == (count == 2))
+            if count == 1 {
+                let diagnostic = try #require(execution.result.diagnostics.first)
+                #expect(diagnostic.measured == 1)
+                #expect(diagnostic.relatedViaIDs == cuts.map(\.id))
+                #expect(diagnostic.suggestedFix?.hasPrefix("Add 1 V1") == true)
+            }
+        }
+    }
+
     @Test func minimumCutUnlabeledConductorOverlapWithoutCutsFails() async throws {
         let directory = try makeNativeDRCTemporaryDirectory()
         let layoutURL = try writeNativeDRCLayout(

@@ -180,3 +180,15 @@ audit schema versions, evidence checks and case requirements remain intact.
 | Initial and included reports | Compare mixed offsets and fractional seconds, exact limits, malformed, missing and future timestamps |
 | Report-only composition | No proof of a time range from one stored instant when source times differ |
 | Diagnostic counts | Large finite age limits cannot trap on invalid evidence or missing check time |
+
+## Minimum-cut opening identity
+
+The native JSON backend must measure physical openings among the existing
+eligible cut rectangles per conductor pair. Overlap and shared edges of
+positive length connect transitively. Corner-only contact and gaps keep
+openings distinct. Preserve every contributing ID in input order. Compare
+the threshold, report the measurement and derive the repair deficit using
+the same count. Verify duplicates, edge and corner contacts, transitive
+bridges, a one-ULP gap and unrelated nets. Standard masks delegate the
+corresponding rule to LayoutVerify. Replay both CLI formats with identical,
+overlapping, edge-adjacent and separated cuts.

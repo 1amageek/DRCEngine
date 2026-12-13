@@ -35,13 +35,16 @@ struct NativeDRCMinimumCutContext: Sendable {
         for lower in lowerRectangles {
             for upper in upperRectangles where Self.conductorPairCanBeEvaluated(lower: lower, upper: upper) {
                 let connectingCuts = connectingCuts(between: lower, and: upper)
-                guard connectingCuts.count < requiredCutCount else {
+                if requiredCutCount == 1 && !connectingCuts.isEmpty { continue }
+                let openingCount = Self.openingCount(in: connectingCuts)
+                guard openingCount < requiredCutCount else {
                     continue
                 }
                 violations.append(NativeDRCMinimumCutViolation(
                     lower: lower,
                     upper: upper,
-                    connectingCuts: connectingCuts
+                    connectingCuts: connectingCuts,
+                    openingCount: openingCount
                 ))
             }
         }
@@ -55,6 +58,40 @@ struct NativeDRCMinimumCutContext: Sendable {
         cutRectangles.filter { cut in
             Self.cutCanConnect(cut: cut, lower: lower, upper: upper)
         }
+    }
+
+    private static func openingCount(in cuts: [NativeDRCRectangle]) -> Int {
+        guard cuts.count > 1 else { return cuts.count }
+        var parent = Array(cuts.indices)
+        var count = cuts.count
+        func root(_ index: Int) -> Int {
+            var current = index
+            while current != parent[current] {
+                parent[current] = parent[parent[current]]
+                current = parent[current]
+            }
+            return current
+        }
+
+        var active: [Int] = []
+        for i in cuts.indices.sorted(by: { cuts[$0].xMin < cuts[$1].xMin }) {
+            let cut = cuts[i]
+            active.removeAll { cuts[$0].xMax < cut.xMin }
+            for j in active {
+                let other = cuts[j]
+                let start = max(cut.yMin, other.yMin)
+                let end = min(cut.yMax, other.yMax)
+                // A shared segment connects openings. A single common point does not.
+                guard start < end || (start == end && other.xMax > cut.xMin) else { continue }
+                let neighbor = root(j)
+                if neighbor != i {
+                    parent[neighbor] = i
+                    count -= 1
+                }
+            }
+            active.append(i)
+        }
+        return count
     }
 
     private static func conductorPairCanBeEvaluated(
@@ -117,6 +154,7 @@ struct NativeDRCMinimumCutViolation: Sendable {
     let lower: NativeDRCRectangle
     let upper: NativeDRCRectangle
     let connectingCuts: [NativeDRCRectangle]
+    let openingCount: Int
 
     var relatedShapeIDs: [String] {
         relatedRectangles.map(\.id)

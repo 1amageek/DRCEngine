@@ -76,3 +76,14 @@ comparison and the nonnegative diagnostic deficit. Invalid input propagates
 through NativeDRCBackend without constructing a result. There is no change to
 the native JSON schema, the standard-mask lane or shared state. See
 [minimum-cut acceptance](../../SPEC.md#native-rectangle-minimum-cut-counts).
+
+### Physical openings
+
+NativeDRCMinimumCutContext counts components of the eligible rectangles in
+the native Double domain, without grid rounding. Sweep by lower X and join
+active rectangles with overlapping interiors or a shared segment. Keep
+source-order evidence separate from the count. Per pair, transient storage
+is linear in eligible rectangles. Work is sorting plus active pair checks
+and disjoint-set operations. No new state crosses a call boundary.
+Standard-mask counting stays with LayoutVerify and its integer geometry.
+See [opening identity](../../SPEC.md#minimum-cut-opening-identity).
