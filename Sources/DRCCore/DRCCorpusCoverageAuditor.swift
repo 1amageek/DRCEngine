@@ -3,6 +3,22 @@ import Foundation
 public struct DRCCorpusCoverageAuditor: Sendable {
     public init() {}
 
+    /// Audit original sources together so that both bounds of their time range remain available.
+    public func audit(
+        primaryReport: DRCCorpusReport,
+        includedReports: [DRCCorpusReport],
+        reportPath: String? = nil,
+        policy: DRCCorpusCoverageAuditPolicy = .magicFoundryExpansion,
+        auditID: String? = nil,
+        checkedAt: Date? = nil
+    ) -> DRCCorpusCoverageAudit {
+        let combined = DRCCorpusReportCombiner().combine(
+            primaryReport: primaryReport, includedReports: includedReports,
+            forAudit: true, checkedAt: policy.maxReportAgeSeconds == nil ? nil : checkedAt
+        )
+        return audit(report: combined, reportPath: reportPath, policy: policy, auditID: auditID, checkedAt: checkedAt)
+    }
+
     public func audit(
         report: DRCCorpusReport,
         reportPath: String? = nil,
@@ -322,13 +338,14 @@ public struct DRCCorpusCoverageAuditor: Sendable {
         ageSeconds: Double?,
         missingRequirement: DRCCorpusCoverageAudit.MissingRequirement?
     ) {
+        let rendered = checkedAt.flatMap(DRCCorpusTimestamp.string)
         guard let maxReportAgeSeconds = policy.maxReportAgeSeconds else {
-            return (checkedAt.map { iso8601String(from: $0) }, nil, nil)
+            return (rendered, nil, nil)
         }
         guard maxReportAgeSeconds.isFinite, maxReportAgeSeconds >= 0 else {
-            return (checkedAt.map { iso8601String(from: $0) }, nil, nil)
+            return (rendered, nil, nil)
         }
-        guard let checkedAt else {
+        guard let checkedAt, let checkedAtString = rendered else {
             return (
                 nil,
                 nil,
@@ -339,7 +356,6 @@ public struct DRCCorpusCoverageAuditor: Sendable {
                 )
             )
         }
-        let checkedAtString = iso8601String(from: checkedAt)
         guard let generatedAt = report.generatedAt, !generatedAt.isEmpty else {
             return (
                 checkedAtString,
@@ -351,7 +367,7 @@ public struct DRCCorpusCoverageAuditor: Sendable {
                 )
             )
         }
-        guard let generatedAtDate = iso8601Date(from: generatedAt) else {
+        guard let generatedAtDate = DRCCorpusTimestamp.parse(generatedAt) else {
             return (
                 checkedAtString,
                 nil,
@@ -397,27 +413,16 @@ public struct DRCCorpusCoverageAuditor: Sendable {
             requirementID: "retained-report-freshness",
             title: "Retained report freshness",
             missingCoverageTags: [],
-            observedCaseCount: observedAgeSeconds.map { max(0, Int($0)) } ?? 0,
-            requiredCaseCount: Int(requiredAgeSeconds),
+            observedCaseCount: observedAgeSeconds.map(diagnosticSeconds) ?? 0,
+            requiredCaseCount: diagnosticSeconds(requiredAgeSeconds),
             reason: reason,
             suggestedActions: ["rerun_drc_corpus_and_retain_report"]
         )
     }
 
-    private func iso8601Date(from string: String) -> Date? {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [
-            .withInternetDateTime,
-            .withFractionalSeconds,
-        ]
-        if let date = formatter.date(from: string) {
-            return date
-        }
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter.date(from: string)
-    }
-
-    private func iso8601String(from date: Date) -> String {
-        ISO8601DateFormatter().string(from: date)
+    private func diagnosticSeconds(_ seconds: Double) -> Int {
+        guard seconds > 0 else { return 0 }
+        // These count fields are display-only. The policy compares the full interval.
+        return Int(exactly: seconds.rounded(.down)) ?? Int.max
     }
 }

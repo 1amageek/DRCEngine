@@ -57,3 +57,11 @@ Existing single-run CLI success/failure/JSON-output and argument-cursor tests
 cover unchanged command and artifact behavior. Core tests own strict decoding
 and capability validation; Native tests own paired geometric/MOS mask behavior.
 Root owns stable build/runtime evidence and package/design index composition.
+
+### Retained coverage time
+
+Validate each source as evidence and pass primary and included reports together
+to the [core auditor](../DRCCore/DESIGN.md#coverage-audit-time-interval).
+Use the same Internet timestamp parser for the check instant. An invalid CLI
+timestamp is an argument error. An unsatisfied freshness requirement retains
+the audit and exits 2. The output schema and policy flags are unchanged.

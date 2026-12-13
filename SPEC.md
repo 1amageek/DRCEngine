@@ -163,3 +163,20 @@ a rule threshold, never a request to allocate that number of cuts.
 |---|---|
 | Integer range | NativeDRCBasicRuleTests and public native JSON CLI at the greatest fitting binary64 value and first overflow |
 | Existing rule semantics | Exact count passes, deficient count reports a violation with required and observed counts |
+
+## Retained DRC report freshness
+
+An age-limited audit qualifies time only when every retained report has a
+valid Internet timestamp within the closed interval from checkedAt minus
+the age limit through checkedAt. The decision must be independent of input
+order, zone offset and fractional-second spelling. The reported generation
+time and age must refer to the same source. Preserve fractional check times
+so the recorded age can be reproduced at Date precision. Missing, malformed, future and
+stale times fail closed. The Swift API and the CLI must agree. Policy and
+audit schema versions, evidence checks and case requirements remain intact.
+
+| Boundary | Verification |
+|---|---|
+| Initial and included reports | Compare mixed offsets and fractional seconds, exact limits, malformed, missing and future timestamps |
+| Report-only composition | No proof of a time range from one stored instant when source times differ |
+| Diagnostic counts | Large finite age limits cannot trap on invalid evidence or missing check time |

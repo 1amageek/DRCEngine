@@ -1,9 +1,22 @@
+import Foundation
+
 public struct DRCCorpusReportCombiner: Sendable {
     public init() {}
 
+    /// A standalone report can retain one shared instant. For different source
+    /// times, audit the original reports together to check the entire interval.
     public func combine(
         primaryReport: DRCCorpusReport,
         includedReports: [DRCCorpusReport]
+    ) -> DRCCorpusReport {
+        combine(primaryReport: primaryReport, includedReports: includedReports, forAudit: false, checkedAt: nil)
+    }
+
+    func combine(
+        primaryReport: DRCCorpusReport,
+        includedReports: [DRCCorpusReport],
+        forAudit: Bool,
+        checkedAt: Date?
     ) -> DRCCorpusReport {
         let reports = [primaryReport] + includedReports
         let caseResults = reports.flatMap(\.caseResults)
@@ -58,7 +71,7 @@ public struct DRCCorpusReportCombiner: Sendable {
             ))
         }
         return DRCCorpusReport(
-            generatedAt: combinedGeneratedAt(from: reports),
+            generatedAt: combinedGeneratedAt(from: reports, forAudit: forAudit, checkedAt: checkedAt),
             runID: nil,
             parentRunID: nil,
             specSHA256: nil,
@@ -80,11 +93,28 @@ public struct DRCCorpusReportCombiner: Sendable {
         )
     }
 
-    private func combinedGeneratedAt(from reports: [DRCCorpusReport]) -> String? {
-        let timestamps = reports.compactMap(\.generatedAt)
-        guard timestamps.count == reports.count else {
-            return nil
+    private func combinedGeneratedAt(
+        from reports: [DRCCorpusReport], forAudit: Bool, checkedAt: Date?
+    ) -> String? {
+        var earliest: (Date, String)?
+        var latest: (Date, String)?
+        var malformed: String?
+        for report in reports {
+            guard let text = report.generatedAt, !text.isEmpty else { return nil }
+            guard let date = DRCCorpusTimestamp.parse(text) else {
+                // Keep malformed evidence distinguishable from a missing field.
+                malformed = min(malformed ?? text, text)
+                continue
+            }
+            let instant = (date, text)
+            if earliest.map({ instant < $0 }) ?? true { earliest = instant }
+            if latest.map({ instant > $0 }) ?? true { latest = instant }
         }
-        return timestamps.min()
+        if let malformed { return forAudit ? malformed : nil }
+        guard let oldest = earliest, let newest = latest else { return nil }
+        // A single v2 timestamp cannot carry both bounds to a later audit.
+        guard forAudit || oldest.0 == newest.0 else { return nil }
+        if let checkedAt, newest.0 > checkedAt { return newest.1 }
+        return oldest.1
     }
 }

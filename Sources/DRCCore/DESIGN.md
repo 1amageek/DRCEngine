@@ -36,3 +36,25 @@ substitution is introduced. Existing cancellation and resource limits remain in 
 DRCRequestValidationTests owns codec and capability refusal; Native and Runtime own actual execution.
 Test owners: [Native](../../Tests/DRCNativeTests), [Runtime](../../Tests/DRCRuntimeTests),
 [Adapters](../../Tests/DRCAdaptersTests). Changes require direct backend and Runtime admission proof.
+
+### Coverage audit time interval
+
+The auditor accepts all inputs together via audit(primaryReport:includedReports:...).
+The combiner retains each original spelling until it selects the controlling
+instant for this check. Parse each timestamp with an explicit zone. Under an
+age policy the newest instant controls if it is in the future. Otherwise the
+oldest controls. This is equivalent to testing both endpoints of the permitted
+interval. Missing or malformed time prevents freshness. Ties use lexical order
+only between spellings of the same instant. No policy means no time gate.
+The reduction uses constant extra space and one pass over the report list.
+
+| Consumer | Time guarantee |
+|---|---|
+| Multi-report audit | One controlling timestamp and its age for the specified check only |
+| Standalone combine | The v2 single timestamp is retained for one common instant. Different source instants yield nil because a later check needs both bounds. Reuse the original reports for a fresh audit. |
+| Single report audit | Existing generatedAt and checkedAt contract |
+
+The policy compares finite ages directly. Integer diagnostics express truncated
+nonnegative seconds, saturating at Int.max outside the display range.
+All values are local to a synchronous audit. No persistence schema, shared
+storage or lifecycle changes. See [acceptance](../../SPEC.md#retained-drc-report-freshness).

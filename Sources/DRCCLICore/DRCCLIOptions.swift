@@ -444,18 +444,7 @@ public struct DRCCorpusCoverageAuditCLIOptions: Sendable, Hashable {
     }
 
     private static func iso8601Date(argument: String, value: String) throws -> Date {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [
-            .withInternetDateTime,
-            .withFractionalSeconds,
-        ]
-        if let date = formatter.date(from: value) {
-            return date
-        }
-        formatter.formatOptions = [.withInternetDateTime]
-        if let date = formatter.date(from: value) {
-            return date
-        }
+        if let date = DRCCorpusTimestamp.parse(value) { return date }
         throw DRCCLIError.invalidValue(
             argument: argument,
             value: value,

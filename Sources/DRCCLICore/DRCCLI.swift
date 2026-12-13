@@ -393,9 +393,8 @@ public enum DRCCLI {
         writer: DRCCLIOutputWriter
     ) throws -> DRCCLIInvocationResult {
         let options = try DRCCorpusCoverageAuditCLIOptions(arguments: arguments)
-        let report = try combinedCorpusReport(options: options)
         let policy = try corpusCoverageAuditPolicy(options: options)
-        let audit = corpusCoverageAudit(options: options, report: report, policy: policy)
+        let audit = try corpusCoverageAudit(options: options, policy: policy)
         try validateCorpusCoverageAudit(audit)
         if let outputURL = options.outputURL {
             try writeJSON(audit, to: outputURL)
@@ -666,14 +665,6 @@ public enum DRCCLI {
         )
     }
 
-    private static func combinedCorpusReport(options: DRCCorpusCoverageAuditCLIOptions) throws -> DRCCorpusReport {
-        let primaryReport = try loadCorpusReport(from: options.reportURL, strictEvidence: true).report
-        let includedReports = try options.includedReportURLs.map {
-            try loadCorpusReport(from: $0, strictEvidence: true).report
-        }
-        return DRCCorpusReportCombiner().combine(primaryReport: primaryReport, includedReports: includedReports)
-    }
-
     private static func corpusCoverageAuditPolicy(
         options: DRCCorpusCoverageAuditCLIOptions
     ) throws -> DRCCorpusCoverageAuditPolicy {
@@ -686,11 +677,15 @@ public enum DRCCLI {
 
     private static func corpusCoverageAudit(
         options: DRCCorpusCoverageAuditCLIOptions,
-        report: DRCCorpusReport,
         policy: DRCCorpusCoverageAuditPolicy
-    ) -> DRCCorpusCoverageAudit {
-        DRCCorpusCoverageAuditor().audit(
-            report: report,
+    ) throws -> DRCCorpusCoverageAudit {
+        let primary = try loadCorpusReport(from: options.reportURL, strictEvidence: true)
+        let included = try options.includedReportURLs.map {
+            try loadCorpusReport(from: $0, strictEvidence: true).report
+        }
+        return DRCCorpusCoverageAuditor().audit(
+            primaryReport: primary.report,
+            includedReports: included,
             reportPath: options.reportURL.path(percentEncoded: false),
             policy: policy,
             auditID: options.auditID,
