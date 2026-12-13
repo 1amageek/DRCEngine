@@ -386,6 +386,46 @@ struct NativeDRCBasicRuleTests {
         #expect(diagnostic.relatedShapeIDs.isEmpty)
     }
 
+    @Test("Minimum cut counts require exact positive integer conversion", .timeLimit(.minutes(1)))
+    func minimumCutCountBoundaries() async throws {
+        let overflow = -Double(Int.min)
+        let largest = overflow.nextDown.rounded(.down)
+        let directory = try makeNativeDRCTemporaryDirectory()
+        func run(_ count: Double, includeUpper: Bool = true) async throws -> DRCExecutionResult {
+            let layers = includeUpper ? ["met1", "met2", "via1"] : ["met1"]
+            let layout = NativeDRCLayout(
+                technologyID: "test", topCell: "inv",
+                rectangles: layers.map { NativeDRCRectangle(id: $0, layer: $0, xMin: 0, yMin: 0, xMax: 1, yMax: 1) },
+                rules: [NativeDRCRule(id: "via1.minimumCut", kind: .minimumCut, layer: "via1",
+                                      value: count, lowerLayer: "met1", upperLayer: "met2")]
+            )
+            let url = try writeNativeDRCLayout(layout, in: directory)
+            let request = DRCRequest(layoutURL: url, topCell: "inv",
+                                     backendSelection: DRCBackendSelection(backendID: "native"))
+            return try await NativeDRCBackend().run(request)
+        }
+
+        let exact = try await run(1)
+        #expect(exact.result.passed)
+        let deficit = try await run(largest)
+        #expect(!deficit.result.passed)
+        let diagnostic = try #require(deficit.result.diagnostics.first)
+        #expect(diagnostic.required == largest)
+        #expect(diagnostic.measured == 1)
+
+        for count in [-1, 0, 1.5, overflow, Double.greatestFiniteMagnitude] {
+            for paired in [true, false] {
+                do {
+                    _ = try await run(count, includeUpper: paired)
+                    Issue.record("Accepted invalid cut count \(count)")
+                } catch DRCError.invalidInput(let message) {
+                    #expect(message.contains("via1.minimumCut"))
+                    #expect(message.contains("positive integer minimum cut count"))
+                }
+            }
+        }
+    }
+
     @Test func minimumCutUnlabeledConductorOverlapWithoutCutsFails() async throws {
         let directory = try makeNativeDRCTemporaryDirectory()
         let layoutURL = try writeNativeDRCLayout(

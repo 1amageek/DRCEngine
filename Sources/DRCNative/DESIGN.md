@@ -66,3 +66,13 @@ and geometry unchanged and keeps all other rule paths on the full kernel.
 Independent correlation uses a dedicated file profile per metal with the
 same physical mapping as the export profile. The retained report must
 distinguish angle violations from unsupported geometry diagnostics.
+
+### Native rectangle minimum-cut counts
+
+NativeDRCMinimumCutContext validates the decoded Double once before selecting
+conductor pairs. Exact positive Int conversion is the admission condition.
+The number of observed cuts bounds storage. The required count only enters
+comparison and the nonnegative diagnostic deficit. Invalid input propagates
+through NativeDRCBackend without constructing a result. There is no change to
+the native JSON schema, the standard-mask lane or shared state. See
+[minimum-cut acceptance](../../SPEC.md#native-rectangle-minimum-cut-counts).

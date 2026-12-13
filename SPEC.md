@@ -149,3 +149,17 @@ correlation or production deck loses any rule. Require the native angle
 identifier and x.3a on violations, empty IDs on clean cases, both retained
 inputs, and independent Magic execution. The paired verdict covers only
 the isolated angle check. Keep rejecting unsupported multi-rule polygons.
+
+## Native rectangle minimum-cut counts
+
+For a decoded native JSON rule, the required cut count must be a positive,
+exactly representable host integer. A fractional, nonpositive or out-of-range
+value must produce DRCError.invalidInput before pair evaluation, including
+when there are no eligible conductor pairs. The CLI must exit with the input
+error status and publish no completed report. A representable large count is
+a rule threshold, never a request to allocate that number of cuts.
+
+| Boundary | Evidence |
+|---|---|
+| Integer range | NativeDRCBasicRuleTests and public native JSON CLI at the greatest fitting binary64 value and first overflow |
+| Existing rule semantics | Exact count passes, deficient count reports a violation with required and observed counts |

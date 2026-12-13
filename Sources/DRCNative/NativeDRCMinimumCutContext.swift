@@ -106,12 +106,10 @@ struct NativeDRCMinimumCutContext: Sendable {
     }
 
     private static func requiredCutCount(for rule: NativeDRCRule) throws -> Int {
-        guard rule.value.isFinite,
-              rule.value >= 1,
-              rule.value.rounded(.towardZero) == rule.value else {
+        guard let count = Int(exactly: rule.value), count > 0 else {
             throw DRCError.invalidInput("Rule \(rule.id) requires a positive integer minimum cut count")
         }
-        return Int(rule.value)
+        return count
     }
 }
 
