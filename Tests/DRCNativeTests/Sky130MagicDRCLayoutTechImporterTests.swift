@@ -78,6 +78,20 @@ struct Sky130MagicDRCLayoutTechImporterTests {
         }
     }
 
+    @Test func distanceFreeSeedRejectsRectangularErosion() {
+        let profile = MagicDRCLayoutTechImportProfile(
+            profileID: "test.rectangular-erosion",
+            layerOrder: ["METX", "MARK"],
+            baseLayerNames: ["METX"],
+            derivedLayerSeeds: [
+                MagicDRCLayoutTechDerivedLayerSeed(
+                    id: "margin", targetLayerName: "MARK", sourceLayerNames: ["METX"], operation: "shrink-xy"
+                ),
+            ]
+        )
+        #expect(profile.validationIssues().contains { $0.code == .unsupportedDerivedLayerOperation })
+    }
+
     @Test func invalidImportProfileBlocksImportInsteadOfDroppingUnsupportedFeatures() {
         let profile = MagicDRCLayoutTechImportProfile(
             profileID: "test.magic.invalid-profile",

@@ -464,17 +464,18 @@ extension DRCCLIOptionsTests {
         #expect(retained == profileBytes)
     }
 
-    @Test func rawCutLimitsAndSplitMetalPlatesMatchNativeGDSRules() async throws {
+    @Test func rawMaskFixturesMatchNativeGDSRules() async throws {
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }
         let corpusURL = fixtureExternalOracleSpecURL("drc-native-magic-correlation-corpus.json")
         let data = try Data(contentsOf: corpusURL)
         let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: data)
-        let inputs = spec.cases.filter { $0.layoutPath.hasPrefix("Cuts/") || $0.layoutPath.hasPrefix("Plates/") }
-        try #require(inputs.count == 34)
+        let inputs = spec.cases.filter { $0.generatedLayoutFixture == nil }
+        try #require(inputs.count == 50)
         let cases = try inputs.map { input in
             let profile = try #require(input.technologyPath)
-            let clean = input.layoutPath.hasPrefix("Cuts/") ? input.topCell.hasSuffix("_AT") : input.caseID.hasSuffix("-clean")
+            let clean = input.topCell.hasSuffix("_AT") || input.caseID.hasSuffix("-clean")
+                || input.topCell.hasSuffix("_X") || input.topCell.hasSuffix("_Y")
             #expect(input.expectedPassed == clean)
             return DRCCorpusCase(
                 caseID: input.caseID,
@@ -504,11 +505,11 @@ extension DRCCLIOptionsTests {
         let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: Data(contentsOf: specURL))
         try spec.validate()
 
-        #expect(spec.cases.count == 82)
+        #expect(spec.cases.count == 98)
         #expect(spec.acceptanceCriteria.requireIndependentOracle)
         #expect(spec.acceptanceCriteria.minimumOracleCaseCount == spec.cases.count)
         let ruleTags = spec.acceptanceCriteria.requiredCoverageTags.filter { $0.hasSuffix(".external-oracle") }
-        #expect(ruleTags.count == 37)
+        #expect(ruleTags.count == 41)
         for tag in ruleTags {
             let cases = spec.cases.filter { $0.coverageTags.contains(tag) }
             #expect(cases.contains {

@@ -13,7 +13,7 @@ let signoffToolSupportDependency: Package.Dependency = .package(
 
 let semiconductorLayoutDependency: Package.Dependency = .package(
     url: "https://github.com/1amageek/semiconductor-layout.git",
-    revision: "cf7061a6b729b158e3db350ffe32d770154ab7f8"
+    revision: "16092990bc980029eb78e4090527622084f00410"
 )
 
 let package = Package(

@@ -287,7 +287,9 @@ struct MagicDRCLayoutTechImportProfileValidator {
                     issues: &issues
                 )
             }
-            if LayoutDerivedLayerRule.Operation(rawValue: seed.operation) == nil {
+            let operation = LayoutDerivedLayerRule.Operation(rawValue: seed.operation)
+            // Seeds carry no margins. Only direct technology profiles can specify rectangular erosion.
+            if operation == nil || operation == .shrinkXY {
                 issues.append(issue(
                     .unsupportedDerivedLayerOperation,
                     field: "derivedLayerSeeds[\(index)].operation",

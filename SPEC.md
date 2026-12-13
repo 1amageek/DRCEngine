@@ -75,3 +75,26 @@ The same touching plate, whole or split at x = 2 µm, must yield the
 same active rule IDs and decision on each backend for both spacing cases.
 Keep the full Magic style for the comparisons. No global hierarchy or
 arbitrary-angle equivalence follows from these cell-local examples.
+
+## Opposing-edge enclosure of raw cuts
+
+Use the pinned nominal HD LEF paired margins for the four sides below,
+on separated rectangular cuts in a single cell. The two possible
+orientations are alternatives for each individual cut.
+
+| Cut and metal | Smaller and larger margins (nm) | Full Magic rule |
+| --- | --- | --- |
+| VIA1 lower MET1 | 55, 85 | via.5a |
+| VIA1 upper MET2 | 55, 85 | met2.5 |
+| VIA2 lower MET2 | 40, 85 | via2.4a |
+| VIA3 lower MET3 | 60, 90 | via3.5 |
+
+For each orientation, erode the metal union by the two margins and
+subtract the result from the cut mask. Propagate any deficit over its
+connected cut. A forbidden marker is the intersection of the two failed
+cut sets. Test both exact-limit orientations and two 5 nm shortfalls,
+including the case with only adjacent long sides. Keep the actual GDS
+and the two expected rule namespaces. The Magic seed schema cannot
+carry rectangular erosion margins and must reject that operation.
+The direct technology profile supplies both values. This profile does
+not qualify arbitrary hierarchy or migrate general LEF import.
