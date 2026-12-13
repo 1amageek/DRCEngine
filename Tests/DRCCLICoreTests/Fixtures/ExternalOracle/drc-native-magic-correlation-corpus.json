@@ -7,7 +7,7 @@
     "minimumPassRate" : 1,
     "minimumDurationBudgetPassRate" : 1,
     "minimumOracleAgreementRate" : 1,
-    "minimumOracleCaseCount" : 98,
+    "minimumOracleCaseCount" : 102,
     "requireIndependentOracle" : true,
     "allowPrimaryExecutionFailures" : false,
     "allowOracleExecutionFailures" : false,
@@ -58,6 +58,7 @@
       "drc.width.met5.external-oracle",
       "external.magic",
       "layout.gds",
+      "layout.magic",
       "native.layout-verify",
       "sky130"
     ]
@@ -1548,6 +1549,56 @@
       "expectedPassed" : false,
       "expectedActiveErrorRuleIDs" : ["forbiddenLayer.VIA3_MET3_DEFICIT.derived.VIA3_MET3"],
       "expectedOracleActiveErrorRuleIDs" : ["via3.5"]
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-via4-spacing-violation",
+      "coverageTags" : ["diagnostic.rule-id", "drc.contact", "drc.contact.spacing", "drc.contact.spacing.external-oracle", "drc.contact.spacing.fail", "drc.contact.spacing.via4", "drc.contact.spacing.via4.external-oracle", "drc.contact.via4", "external.magic", "layout.magic", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "layoutFormat" : "magic-layout",
+      "layoutPath" : "../MagicGolden/sky130-magic-via4-spacing-violation.mag",
+      "topCell" : "sky130-magic-via4-spacing-violation",
+      "technologyPath" : "sky130-magic-paint-profile.json",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : ["via4.2"],
+      "expectedActiveErrorRuleIDs" : ["layer.VIA4.cut.minSpacing"]
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-via4-spacing-clean",
+      "coverageTags" : ["drc.contact", "drc.contact.spacing", "drc.contact.spacing.external-oracle", "drc.contact.spacing.pass", "drc.contact.spacing.via4", "drc.contact.spacing.via4.external-oracle", "drc.contact.via4", "external.magic", "layout.magic", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "layoutFormat" : "magic-layout",
+      "layoutPath" : "../MagicGolden/sky130-magic-via4-spacing-clean.mag",
+      "topCell" : "sky130-magic-via4-spacing-clean",
+      "technologyPath" : "sky130-magic-paint-profile.json",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : []
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-via4-met5-enclosure-violation",
+      "coverageTags" : ["diagnostic.rule-id", "drc.enclosure", "drc.enclosure.external-oracle", "drc.enclosure.fail", "drc.enclosure.via4", "drc.enclosure.via4.met5", "drc.enclosure.via4.met5.external-oracle", "external.magic", "layout.magic", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "layoutFormat" : "magic-layout",
+      "layoutPath" : "../MagicGolden/sky130-magic-via4-met5-enclosure-violation.mag",
+      "topCell" : "sky130-magic-via4-met5-enclosure-violation",
+      "technologyPath" : "sky130-magic-paint-profile.json",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : ["met5.3"],
+      "expectedActiveErrorRuleIDs" : ["enclosure.MET5.drawing.VIA4.cut"]
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-via4-met5-enclosure-clean",
+      "coverageTags" : ["drc.enclosure", "drc.enclosure.external-oracle", "drc.enclosure.pass", "drc.enclosure.via4", "drc.enclosure.via4.met5", "drc.enclosure.via4.met5.external-oracle", "external.magic", "layout.magic", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "layoutFormat" : "magic-layout",
+      "layoutPath" : "../MagicGolden/sky130-magic-via4-met5-enclosure-clean.mag",
+      "topCell" : "sky130-magic-via4-met5-enclosure-clean",
+      "technologyPath" : "sky130-magic-paint-profile.json",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : []
     }
   ]
 }

@@ -42,3 +42,18 @@ geometry behavior. Required antenna rules remain explicit admission.
 LayoutGDSDRCBackendTests owns same-GDS paired profiles, real metal bypass, unsupported preparation and persisted native execution. NativeDRCBackendTests owns direct refusal.
 Test owners: [Native](../../Tests/DRCNativeTests), [Runtime](../../Tests/DRCRuntimeTests),
 [Adapters](../../Tests/DRCAdaptersTests). Changes require direct backend and Runtime admission proof.
+
+### Flat Magic paint
+
+LayoutGDSDRCBackend decodes the layout technology and paint map from
+the same technology bytes. MagicPaintReader owns a single input and
+builds a LayoutDocument in the declared units. The accepted language is
+a fixed header (magic, tech, magscale, timestamp), named paint sections
+and rect records followed by one end section. Whitespace separates
+tokens. Validate the scale pair and layer IDs before materialization.
+A contact contributes to each physical plane listed in its mapping.
+The profile supplies positive file-byte and expanded-shape limits.
+Read at most the byte limit plus one, count all implied shapes before
+appending, and poll task cancellation between records. The limit covers
+the importer. Execution provenance and downstream DRC retain their own
+bounds. Missing or unsupported records fail before a verdict.

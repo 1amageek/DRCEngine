@@ -100,7 +100,7 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
             maturity: "available-unqualified",
             executionMode: "in-process",
             requiresExternalTool: false,
-            inputFormats: ["gds", "oasis", "cif", "dxf", "native-json", "layout-tech-json"],
+            inputFormats: ["gds", "oasis", "cif", "dxf", "native-json", "layout-tech-json", "magic-layout"],
             requiredInputs: ["standard-layout-file", "technology-json", "top-cell"],
             producedArtifacts: ["drc-report", "drc-artifact-manifest", "drc-summary"],
             diagnosticKinds: nativeGDSDiagnosticKinds(),
@@ -117,6 +117,7 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
                 "drc.overlap.exact",
             ],
             limitations: [
+                "Magic paint requires an explicit magicPaint binding and a flat geometric rectangle layout.",
                 "Current standard-input assessment coverage is focused on deterministic generated standard-mask fixtures.",
                 "The standard-input native-gds lane remains limited to the LayoutTech rule model currently implemented by LayoutVerify; its Magic sidewall/surface declarations are still evidence-only, while canonical native-json detailed antenna rules are evaluated by NativeDRC.",
                 "No external signoff qualification record is available for this backend; unsupported derived geometry and rule semantics block a clean verdict.",

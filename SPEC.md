@@ -98,3 +98,24 @@ and the two expected rule namespaces. The Magic seed schema cannot
 carry rectangular erosion margins and must reject that operation.
 The direct technology profile supplies both values. This profile does
 not qualify arbitrary hierarchy or migrate general LEF import.
+
+## Native flat Magic paint
+
+For explicit magic-layout and inferred .mag inputs the native-gds backend
+requires a LayoutTechDatabase with a magicPaint binding. It binds the tech
+name, exact magscale pair, integer database units per coordinate, paint
+names and all implied physical layers. Use the file stem as top cell.
+A deck declaring magicPaint uses paint-space rules and must refuse other
+input formats, including the corresponding exported GDS geometry.
+Accept the ASCII single-cell rectangle subset only. Reject unknown layers,
+missing bindings, malformed headers, scale mismatch, nonpositive rectangles,
+integer or coordinate overflow, hierarchy, labels and trailing records as
+invalid input. This subset is geometric only. No Magic process is used by
+the native reader. Preserve legacy standard-mask, native JSON and the
+separate external Magic backend paths.
+
+The pinned sky130A calibration uses magscale 1 2 and 5 nm per coordinate.
+Via4 paint on this grid includes 190 nm per side relative to GDS. Its width,
+spacing and upper metal overlap thresholds are 1180, 420 and 120 nm in
+paint coordinates. Compare the four unchanged VIA4 Magic layouts using
+both backends, including exact active IDs and retained byte identity.

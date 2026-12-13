@@ -471,7 +471,7 @@ extension DRCCLIOptionsTests {
         let data = try Data(contentsOf: corpusURL)
         let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: data)
         let inputs = spec.cases.filter { $0.generatedLayoutFixture == nil }
-        try #require(inputs.count == 50)
+        try #require(inputs.count == 54)
         let cases = try inputs.map { input in
             let profile = try #require(input.technologyPath)
             let clean = input.topCell.hasSuffix("_AT") || input.caseID.hasSuffix("-clean")
@@ -481,7 +481,7 @@ extension DRCCLIOptionsTests {
                 caseID: input.caseID,
                 layoutPath: corpusURL.deletingLastPathComponent().appending(path: input.layoutPath).path(percentEncoded: false),
                 topCell: input.topCell,
-                layoutFormat: .gds,
+                layoutFormat: input.layoutFormat,
                 technologyPath: fixtureExternalOracleSpecURL(profile).path(percentEncoded: false),
                 backendID: "native-gds",
                 expectedPassed: clean,
@@ -505,7 +505,7 @@ extension DRCCLIOptionsTests {
         let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: Data(contentsOf: specURL))
         try spec.validate()
 
-        #expect(spec.cases.count == 98)
+        #expect(spec.cases.count == 102)
         #expect(spec.acceptanceCriteria.requireIndependentOracle)
         #expect(spec.acceptanceCriteria.minimumOracleCaseCount == spec.cases.count)
         let ruleTags = spec.acceptanceCriteria.requiredCoverageTags.filter { $0.hasSuffix(".external-oracle") }

@@ -1,0 +1,167 @@
+{
+  "antennaRules": [],
+  "contacts": [],
+  "derivedLayerRules": [],
+  "enclosureRules": [
+    {
+      "allowsPassThrough": false,
+      "innerLayer": {
+        "name": "VIA4",
+        "purpose": "cut"
+      },
+      "outerLayer": {
+        "name": "MET5",
+        "purpose": "drawing"
+      },
+      "minEnclosure": 0.12
+    }
+  ],
+  "exactOverlapRules": [],
+  "extensionRules": [],
+  "forbiddenLayerRules": [],
+  "grid": 0.005,
+  "layerRules": [
+    {
+      "allowedAngleStepDegrees": 45,
+      "layerID": {
+        "name": "MET4",
+        "purpose": "drawing"
+      },
+      "maskColors": [],
+      "maxDensity": 1,
+      "minArea": 0.24,
+      "minDensity": 0,
+      "minEnclosedArea": 0.14,
+      "minSpacing": 0.3,
+      "minWidth": 0.3,
+      "requiresRectangular": false,
+      "wideSpacing": 0.4,
+      "wideWidthThreshold": 3.005
+    },
+    {
+      "layerID": {
+        "name": "VIA4",
+        "purpose": "cut"
+      },
+      "maskColors": [],
+      "maxDensity": 1,
+      "minArea": 0,
+      "minDensity": 0,
+      "minSpacing": 0.42,
+      "minWidth": 1.18,
+      "requiresRectangular": false
+    },
+    {
+      "allowedAngleStepDegrees": 45,
+      "layerID": {
+        "name": "MET5",
+        "purpose": "drawing"
+      },
+      "maskColors": [],
+      "maxDensity": 1,
+      "minArea": 4,
+      "minDensity": 0,
+      "minSpacing": 1.6,
+      "minWidth": 1.6,
+      "requiresRectangular": false
+    }
+  ],
+  "layers": [
+    {
+      "color": {
+        "alpha": 1,
+        "blue": 0.35,
+        "green": 0.55,
+        "red": 0.85
+      },
+      "displayName": "Sky130 Metal4",
+      "fillPattern": "forwardDiagonal",
+      "gdsDatatype": 20,
+      "gdsLayer": 71,
+      "id": {
+        "name": "MET4",
+        "purpose": "drawing"
+      },
+      "preferredDirection": "vertical",
+      "visibleByDefault": true
+    },
+    {
+      "color": {
+        "alpha": 1,
+        "blue": 0.2,
+        "green": 0.72,
+        "red": 0.78
+      },
+      "displayName": "Sky130 Via4",
+      "fillPattern": "crosshatch",
+      "gdsDatatype": 44,
+      "gdsLayer": 71,
+      "id": {
+        "name": "VIA4",
+        "purpose": "cut"
+      },
+      "preferredDirection": "vertical",
+      "visibleByDefault": true
+    },
+    {
+      "color": {
+        "alpha": 1,
+        "blue": 0.45,
+        "green": 0.45,
+        "red": 0.75
+      },
+      "displayName": "Sky130 Metal5",
+      "fillPattern": "forwardDiagonal",
+      "gdsDatatype": 20,
+      "gdsLayer": 72,
+      "id": {
+        "name": "MET5",
+        "purpose": "drawing"
+      },
+      "preferredDirection": "horizontal",
+      "visibleByDefault": true
+    }
+  ],
+  "minimumCutRules": [],
+  "spacingRules": [],
+  "units": {
+    "scale": 2000
+  },
+  "vias": [],
+  "magicPaint": {
+    "technology": "sky130A",
+    "numerator": 1,
+    "denominator": 2,
+    "unitsPerCoordinate": 10,
+    "maximumBytes": 1048576,
+    "maximumShapes": 16384,
+    "paints": {
+      "metal4": [
+        {
+          "name": "MET4",
+          "purpose": "drawing"
+        }
+      ],
+      "via4": [
+        {
+          "name": "MET4",
+          "purpose": "drawing"
+        },
+        {
+          "name": "VIA4",
+          "purpose": "cut"
+        },
+        {
+          "name": "MET5",
+          "purpose": "drawing"
+        }
+      ],
+      "metal5": [
+        {
+          "name": "MET5",
+          "purpose": "drawing"
+        }
+      ]
+    }
+  }
+}

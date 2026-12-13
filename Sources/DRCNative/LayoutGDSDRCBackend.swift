@@ -8,8 +8,8 @@ import LayoutVerify
 
 /// Native DRC on standard mask inputs plus a `LayoutTechDatabase`
 /// JSON rule deck. The backend accepts GDSII, OASIS, CIF, and DXF
-/// through the shared mask-data import path. The full LayoutVerify check
-/// suite runs in-process:
+/// through the shared mask-data import path. Flat Magic paint requires
+/// a dedicated profile. The full LayoutVerify check suite runs in-process:
 /// width/spacing with merged-region semantics, enclosure, density,
 /// antenna, and connectivity. This is the same kernel used by the
 /// layout editor's live DRC.
@@ -96,8 +96,9 @@ public struct LayoutGDSDRCBackend: DRCCancellableBackend {
                 "The GDS backend needs a technology rule deck (technologyURL: LayoutTechDatabase JSON)."
             )
         }
-        let tech = try loadTechnology(from: technologyURL)
-        let document = try loadMaterializedDocument(for: request, tech: tech)
+        let deck = try loadTechnology(from: technologyURL)
+        let tech = deck.tech
+        let document = try loadMaterializedDocument(for: request, deck: deck)
         let topCell = try Self.resolveTopCell(
             in: document,
             requestedTopCell: request.topCell,
@@ -113,12 +114,23 @@ public struct LayoutGDSDRCBackend: DRCCancellableBackend {
         )
     }
 
-    private static func loadTechnology(from technologyURL: URL) throws -> LayoutTechDatabase {
+    private struct TechnologyDeck: Decodable {
+        private enum CodingKeys: String, CodingKey { case magicPaint }
+
+        let tech: LayoutTechDatabase
+        let paintReader: MagicPaintReader?
+
+        init(from decoder: Decoder) throws {
+            tech = try LayoutTechDatabase(from: decoder)
+            let keys = try decoder.container(keyedBy: CodingKeys.self)
+            paintReader = keys.contains(.magicPaint) ? try MagicPaintReader(from: decoder) : nil
+        }
+    }
+
+    private static func loadTechnology(from technologyURL: URL) throws -> TechnologyDeck {
         do {
-            return try JSONDecoder().decode(
-                LayoutTechDatabase.self,
-                from: try Data(contentsOf: technologyURL)
-            )
+            let bytes = try Data(contentsOf: technologyURL)
+            return try JSONDecoder().decode(TechnologyDeck.self, from: bytes)
         } catch {
             throw DRCError.invalidInput(
                 "Could not load technology deck '\(technologyURL.lastPathComponent)': \(error.localizedDescription)"
@@ -142,15 +154,12 @@ public struct LayoutGDSDRCBackend: DRCCancellableBackend {
 
     private static func loadMaterializedDocument(
         for request: DRCRequest,
-        tech: LayoutTechDatabase
+        deck: TechnologyDeck
     ) throws -> LayoutDocument {
         do {
-            let rawDocument = try Self.loadDocument(
-                from: request.layoutURL,
-                format: request.layoutFormat,
-                tech: tech
-            )
-            return rawDocument
+            return try loadDocument(for: request, deck: deck)
+        } catch let error as DRCError {
+            throw error
         } catch {
             throw DRCError.invalidInput(
                 "Could not read layout '\(request.layoutURL.lastPathComponent)': \(error.localizedDescription)"
@@ -295,21 +304,22 @@ public struct LayoutGDSDRCBackend: DRCCancellableBackend {
         )
     }
 
-    private static func loadDocument(
-        from url: URL,
-        format: DRCLayoutFormat?,
-        tech: LayoutTechDatabase
-    ) throws -> LayoutDocument {
-        let converter = MaskDataFormatConverter(tech: tech)
-        switch format ?? .auto {
+    private static func loadDocument(for request: DRCRequest, deck: TechnologyDeck) throws -> LayoutDocument {
+        let url = request.layoutURL
+        let declared = request.layoutFormat ?? .auto
+        let format: DRCLayoutFormat
+        if declared == .auto, let inferred = inferredFormat(from: url),
+           inferred == .nativeJSON || inferred == .magicLayout {
+            format = inferred
+        } else {
+            format = declared
+        }
+        guard format == .magicLayout || deck.paintReader == nil else {
+            throw DRCError.invalidInput("A magicPaint technology deck requires Magic paint input.")
+        }
+        let converter = MaskDataFormatConverter(tech: deck.tech)
+        switch format {
         case .auto:
-            let inferredFormat = inferredFormat(from: url)
-            if inferredFormat == .nativeJSON {
-                return try LayoutDocumentSerializer().decodeDocument(Data(contentsOf: url))
-            }
-            if inferredFormat == .magicLayout {
-                throw DRCError.invalidInput("Magic layout input is only supported by the magic backend.")
-            }
             let data = try Data(contentsOf: url)
             return try converter.importFromData(data)
         case .gds:
@@ -323,7 +333,13 @@ public struct LayoutGDSDRCBackend: DRCCancellableBackend {
         case .nativeJSON:
             return try LayoutDocumentSerializer().decodeDocument(Data(contentsOf: url))
         case .magicLayout:
-            throw DRCError.invalidInput("Magic layout input is only supported by the magic backend.")
+            guard request.options.electricalContext == .geometric else {
+                throw DRCError.invalidInput("Native Magic paint requires a geometric context.")
+            }
+            guard let reader = deck.paintReader else {
+                throw DRCError.invalidInput("Native Magic paint requires a magicPaint profile in the technology deck.")
+            }
+            return try reader.read(url, tech: deck.tech)
         }
     }
 
