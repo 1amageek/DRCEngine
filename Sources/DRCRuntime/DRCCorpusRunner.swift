@@ -139,27 +139,75 @@ public struct DRCCorpusRunner: Sendable {
         return report
     }
 
-    private func isReusable(_ result: DRCCorpusCaseResult, options: DRCCorpusRunOptions) -> Bool {
-        guard result.matched,
-              let reportPath = result.reportPath,
-              let manifestPath = result.manifestPath,
-              !reportPath.isEmpty,
-              !manifestPath.isEmpty else {
-            return false
-        }
-        guard FileManager.default.fileExists(atPath: reportPath),
-              FileManager.default.fileExists(atPath: manifestPath) else {
-            return false
-        }
-        do {
-            return try DRCArtifactManifestVerifier().verify(
-                manifestURL: URL(filePath: manifestPath),
+    private func isReusable(
+        _ result: DRCCorpusCaseResult,
+        for item: DRCCorpusCase,
+        relativeTo base: URL,
+        options: DRCCorpusRunOptions
+    ) -> Bool {
+        let oracleID = options.oracleBackendIDOverride ?? item.oracleBackendID
+        // The manifest has no independent witness for the antenna requirement.
+        guard !options.requireAntennaRules, result.matched, let primaryPath = result.manifestPath,
+              let report = result.reportPath, FileManager.default.fileExists(atPath: report),
+              result.oracleResult?.backendID == oracleID else { return false }
+
+        func verified(_ path: String, backendID: String) throws -> DRCArtifactManifest? {
+            let url = URL(filePath: path)
+            let bytes = try Data(contentsOf: url)
+            let manifest = try JSONDecoder().decode(DRCArtifactManifest.self, from: bytes)
+            guard manifest.backendID == backendID else { return nil }
+            let issues = DRCArtifactManifestVerifier().verify(
+                manifest, relativeTo: url.deletingLastPathComponent(),
                 requireSignature: options.requireSignedArtifacts,
                 trustedPublicKey: options.trustedArtifactPublicKey
-            ).isEmpty
+            )
+            return issues.isEmpty ? manifest : nil
+        }
+
+        do {
+            guard let primary = try verified(primaryPath, backendID: item.backendID ?? "native") else { return false }
+            if let oracleID {
+                guard let path = result.oracleResult?.manifestPath,
+                      let oracle = try verified(path, backendID: oracleID),
+                      oracle.inputs.count == primary.inputs.count,
+                      primary.inputs.allSatisfy({ input in
+                          oracle.inputs.contains {
+                              $0.kind == input.kind && $0.id == input.id &&
+                              $0.sha256 == input.sha256 && $0.byteCount == input.byteCount
+                          }
+                      }) else { return false }
+            }
+            return try inputsMatch(primary.inputs, for: item, relativeTo: base)
         } catch {
+            // A failed evidence read requires a fresh run, which owns any input diagnostic.
             return false
         }
+    }
+
+    private func inputsMatch(
+        _ inputs: [DRCArtifactRecord],
+        for item: DRCCorpusCase,
+        relativeTo base: URL
+    ) throws -> Bool {
+        func matches(_ kind: DRCArtifactRecord.Kind, _ data: Data?) -> Bool {
+            let records = inputs.filter { $0.kind == kind }
+            guard let data else { return records.isEmpty }
+            guard records.count == 1, let record = records.first else { return false }
+            return record.byteCount == data.count && record.sha256 == sha256(data)
+        }
+        func read(_ path: String) throws -> Data {
+            try Data(contentsOf: resolve(path, relativeTo: base), options: .mappedIfSafe)
+        }
+        let waivers = try item.waiverPath.map(read)
+        guard matches(.waiver, waivers) else { return false }
+        if let fixture = item.generatedLayoutFixture {
+            let profile = try DRCCorpusGeneratedTechnologyFactory().technology(for: fixture, specDirectory: base)
+            return inputs.filter { $0.kind == .layout }.count == 1 && matches(.technology, profile.bytes)
+        }
+        let technology = try item.technologyPath.map(read)
+        guard matches(.technology, technology) else { return false }
+        let layout = try read(item.layoutPath)
+        return matches(.layout, layout)
     }
 
     private func runCases(
@@ -179,7 +227,7 @@ public struct DRCCorpusRunner: Sendable {
             try Task.checkCancellation()
             await emit(.caseStarted(caseID: corpusCase.caseID, index: index), using: eventHandler)
             if let previous = priorResults.first(where: { $0.caseID == corpusCase.caseID }),
-               isReusable(previous, options: options) {
+               isReusable(previous, for: corpusCase, relativeTo: specDirectory, options: options) {
                 caseResults.append(previous)
                 await emit(.caseResumed(caseID: corpusCase.caseID, index: index), using: eventHandler)
                 await emit(

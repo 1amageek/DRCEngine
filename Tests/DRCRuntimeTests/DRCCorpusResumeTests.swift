@@ -57,6 +57,17 @@ struct DRCCorpusResumeTests {
         #expect(await eventSink.resumedCaseCount == 1)
         #expect(await eventSink.completedCaseCount == 1)
         #expect(await eventSink.checkpointCount >= 1)
+
+        try Data("change".utf8).write(to: layoutURL)
+        let refreshed = try await DRCCorpusRunner(engine: engine).run(
+            specURL: specURL,
+            outputDirectory: root.appending(path: "refreshed"),
+            options: DRCCorpusRunOptions(
+                resumeReportURL: outputDirectory.appending(path: "drc-corpus-report.json")
+            )
+        )
+        #expect(refreshed.completed)
+        #expect(await counter.value == 2)
     }
 
     private func makeTemporaryDirectory() throws -> URL {

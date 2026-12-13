@@ -464,6 +464,58 @@ extension DRCCLIOptionsTests {
         #expect(retained == profileBytes)
     }
 
+    @Test func generatedGDSRetainsFileBindingOnFreshRunAndResume() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(root) }
+        let profile = root.appending(path: "deck.json")
+        let standard = fixtureExternalOracleSpecURL("sky130-magic-gds-export-profile.json")
+        let paint = fixtureExternalOracleSpecURL("sky130-magic-paint-profile.json")
+        let rawBytes = try Data(contentsOf: standard)
+        let paintBytes = try Data(contentsOf: paint)
+        try rawBytes.write(to: profile)
+        let item = DRCCorpusCase(
+            caseID: "metal", layoutPath: "cell.gds", topCell: "SKY130_MET4_WIDTH_CLEAN",
+            layoutFormat: .gds,
+            generatedLayoutFixture: DRCGeneratedLayoutFixture(
+                kind: "sky130MagicMetal4WidthClean", technologyPath: profile.lastPathComponent
+            ),
+            backendID: "native-gds", expectedPassed: true
+        )
+        let spec = root.appending(path: "spec.json")
+        try writeJSON(DRCCorpusSpec(cases: [item]), to: spec)
+        let first = root.appending(path: "first")
+        let args = ["--corpus", spec.path(percentEncoded: false)]
+        let status = await DRCCLI.run(arguments: args + ["--out", first.path(percentEncoded: false)])
+        try #require(status == 0)
+        func generatedDeck(_ directory: URL) throws -> Data {
+            try Data(contentsOf: directory.appending(path: "cases/metal/generated-inputs/technology.json"))
+        }
+        #expect(try generatedDeck(first) == rawBytes)
+        let previous = first.appending(path: "drc-corpus-report.json")
+        let strict = root.appending(path: "strict")
+        let strictCode = await DRCCLI.run(arguments: args + [
+            "--out", strict.path(percentEncoded: false), "--resume-report", previous.path(percentEncoded: false),
+            "--require-antenna-rules",
+        ])
+        #expect(strictCode == 2)
+        let strictBytes = try Data(contentsOf: strict.appending(path: "drc-corpus-report.json"))
+        let strictReport = try JSONDecoder().decode(DRCCorpusReport.self, from: strictBytes)
+        #expect(strictReport.caseResults.first?.executionError?.contains("antennaRules") == true)
+        try paintBytes.write(to: profile)
+        for resume in [false, true] {
+            let output = root.appending(path: resume ? "resume" : "fresh")
+            let options = resume ? ["--resume-report", previous.path(percentEncoded: false)] : []
+            let code = await DRCCLI.run(arguments: args + ["--out", output.path(percentEncoded: false)] + options)
+            #expect(code == 2)
+            let bytes = try Data(contentsOf: output.appending(path: "drc-corpus-report.json"))
+            let report = try JSONDecoder().decode(DRCCorpusReport.self, from: bytes)
+            let result = try #require(report.caseResults.first)
+            #expect(!result.matched)
+            #expect(result.executionError?.contains("magicPaint") == true)
+            #expect(try generatedDeck(output) == paintBytes)
+        }
+    }
+
     @Test func rawMaskFixturesMatchNativeGDSRules() async throws {
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }

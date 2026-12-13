@@ -15,19 +15,24 @@ struct DRCCorpusGeneratedTechnologyFactory: Sendable {
     func technology(
         for fixture: DRCGeneratedLayoutFixture,
         specDirectory: URL
-    ) throws -> LayoutTechDatabase {
+    ) throws -> (database: LayoutTechDatabase, bytes: Data) {
         if let technologyPath = fixture.technologyPath {
             let technologyURL = resolve(technologyPath, relativeTo: specDirectory)
             do {
                 let data = try Data(contentsOf: technologyURL)
-                return try JSONDecoder().decode(LayoutTechDatabase.self, from: data)
+                let database = try JSONDecoder().decode(LayoutTechDatabase.self, from: data)
+                return (database, data)
             } catch {
                 throw DRCError.invalidInput(
                     "Could not decode generated DRC technology profile at \(technologyURL.path(percentEncoded: false)): \(error.localizedDescription)"
                 )
             }
         }
-        return try generatedTechnology(named: fixture.technology)
+        let database = try generatedTechnology(named: fixture.technology)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        let bytes = try encoder.encode(database)
+        return (database, bytes)
     }
 
     private func generatedTechnology(named name: String) throws -> LayoutTechDatabase {

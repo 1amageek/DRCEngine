@@ -119,3 +119,23 @@ Via4 paint on this grid includes 190 nm per side relative to GDS. Its width,
 spacing and upper metal overlap thresholds are 1180, 420 and 120 nm in
 paint coordinates. Compare the four unchanged VIA4 Magic layouts using
 both backends, including exact active IDs and retained byte identity.
+
+## Corpus file identity
+
+For a generated design with a file-based technology, decode the exact
+supplied bytes for export and retain those same bytes for backend dispatch.
+Only built-in profiles are serialized by the generator. A generated GDS
+must fail with a paint-only deck even when the deck also decodes as a
+standard technology. Record primary execution failure and no clean verdict.
+
+Resume is eligible only when the existing evidence checks hold and each
+verified primary and requested oracle manifest matches the current layout
+file, technology and waiver by role, byte count and SHA-256. Generated
+layouts retain their existing spec identity and verified retained geometry.
+Compare the primary and oracle layout hashes. Missing or stale evidence
+takes the existing fresh execution path. Test unchanged reuse, replacement
+at the same path, and replay of a legacy normalized technology.
+
+A resume with required antenna rules must satisfy the same admission as
+a fresh run. A prior clean verdict without proof of the policy cannot
+authorize reuse when the caller requires explicit antenna rules.

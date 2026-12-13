@@ -27,11 +27,9 @@ struct DRCCorpusGeneratedInputFactory: Sendable {
 
         let generatedDirectory = caseDirectory.appending(path: "generated-inputs")
         try FileManager.default.createDirectory(at: generatedDirectory, withIntermediateDirectories: true)
-        let technology = try DRCCorpusGeneratedTechnologyFactory().technology(for: fixture, specDirectory: specDirectory)
+        let (technology, bytes) = try DRCCorpusGeneratedTechnologyFactory().technology(for: fixture, specDirectory: specDirectory)
         let technologyURL = generatedDirectory.appending(path: "technology.json")
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try encoder.encode(technology).write(to: technologyURL, options: [.atomic])
+        try bytes.write(to: technologyURL, options: [.atomic])
 
         let layoutFormat = corpusCase.layoutFormat ?? fixture.format
         let layoutURL = try generatedOutputURL(

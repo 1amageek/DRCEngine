@@ -74,3 +74,22 @@ The generator owns the new document and expresses dimensions in micrometers.
 The technology owns the database scale. The external input branch bypasses
 generation. Rule constants in the built-in profile and the file fixture use
 the physical areas from the pinned deck identified in the package spec.
+
+### File identity in generated inputs and reuse
+
+The technology factory owns one immutable byte snapshot and its decoded
+database. The generated input factory writes the snapshot atomically into
+the case directory. This preserves backend-specific fields and prevents
+two separate source reads during generation.
+
+Reuse remains a stateless predicate before case execution. Validate each
+retained manifest with its own root and signature policy. Match unique
+input roles to current file hashes and the generated technology snapshot.
+A missing input or failed comparison makes the prior case ineligible. The
+normal execution path owns the fresh diagnostic. This adds no persistent
+state or transitions. Work scales with the bytes checked, one input at a
+time. Generated geometry still depends on the existing spec and generator.
+
+The retained manifest stores a request digest but does not expose a
+verifiable antenna-policy bit. A caller requiring antenna rules therefore
+takes the existing execution path for every case, including on resume.
