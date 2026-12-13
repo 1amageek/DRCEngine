@@ -129,3 +129,17 @@ integrity. Existing rule and corpus evidence retains its original scope.
 Exact pins, source hashes and consuming results belong to the
 [compatibility evidence](../../.verification/runs/s3-stageIII-20261013-2e1f3af7/s3m-drc/completion.json).
 This is macOS CPU compatibility, not process, Metal or release qualification.
+
+## Coverage decision consistency
+
+DRCCorpusCoverageAuditor derives status from the missing list, and assigns
+each policy requirement to exactly one of two counts. The public integrity
+check enforces the [same partition](SPEC.md#integrity-of-retained-drc-coverage-decisions)
+on both decoded and in-memory records. For nonnegative counts the sum
+either fits and must equal the total, or exceeds Int.max and therefore
+exceeds every representable total. Negative counts already have individual
+issues and need no addition. Compare families individually to the global
+missing count, since one requirement can concern several families.
+The CLI applies the check before publication. Schema, policy, provenance,
+time limits and ownership are unchanged. This linear consistency check
+neither authenticates an audit nor replaces independent source replay.

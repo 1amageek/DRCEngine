@@ -216,3 +216,18 @@ negative control. Preserve the original 112 independent cases and ordinary
 regression cases, their separate evidence kinds and the audit policy.
 This stateless comparison establishes only the five drawing-layer mappings
 and these rectangular samples. It grants no cut-count or process qualification.
+
+## Integrity of retained DRC coverage decisions
+
+A saved audit must report satisfied exactly when its missing-requirement
+list is empty. A passing corpus assessment alone cannot satisfy the audit.
+Every suggested action must name a missing requirement, even after all
+requirements have been met. The global and each family count partition
+the corresponding requirements into satisfied and missing. Each family
+may account for at most the global missing count. Families can overlap.
+
+The public integrity checker reports typed issues for contradictory
+records, including arbitrary decoded Int counts. Preserve the schema and
+existing excess-count codes. Verify both statuses, short and excess totals,
+integer limits, dangling actions, the retained Magic results and the CLI
+writer with DRCCorpusCoverageIntegrityTests and DRCCLIOptionsTests.

@@ -118,12 +118,17 @@ extension DRCCorpusCoverageAudit {
             fieldPath: "summary.oracleReadinessBlockedCaseCount",
             upperBoundFieldPath: "summary.oracleCaseCount"
         )
-        if summary.satisfiedRequirementCount + summary.missingRequirementCount > summary.requiredRequirementCount {
+        appendRequirementPartitionIssue(
+            &issues, required: summary.requiredRequirementCount, satisfied: summary.satisfiedRequirementCount,
+            missing: summary.missingRequirementCount, familyPath: nil
+        )
+        let expectedStatus: DRCCorpusCoverageAuditStatus = missingRequirements.isEmpty ? .satisfied : .incomplete
+        if status != expectedStatus {
             issues.append(.issue(
-                code: "drc_corpus_coverage_audit_requirement_counts_exceed_required",
-                fieldPath: "summary.requiredRequirementCount",
-                message: "DRC corpus coverage audit satisfied and missing requirement counts exceed requiredRequirementCount.",
-                suggestedActions: ["inspect_drc_corpus_coverage_policy", "regenerate_drc_corpus_coverage_audit"]
+                code: "drc_corpus_coverage_audit_status_mismatch",
+                fieldPath: "status",
+                message: "DRC coverage status must agree with the missing requirements.",
+                suggestedActions: ["inspect_drc_corpus_coverage_audit", "regenerate_drc_corpus_coverage_audit"]
             ))
         }
         let missingRequirementIDs = Set(missingRequirements.map(\.requirementID).filter { !$0.isEmpty })
@@ -175,16 +180,38 @@ extension DRCCorpusCoverageAudit {
                 fieldPath: "\(prefix).missingRequirementCount"
             )
             appendUnitRateIssue(&issues, value: family.coveragePassRate, fieldPath: "\(prefix).coveragePassRate")
-            if family.satisfiedRequirementCount + family.missingRequirementCount > family.requiredRequirementCount {
-                issues.append(.issue(
-                    code: "drc_corpus_coverage_audit_family_requirement_counts_exceed_required",
-                    fieldPath: "\(prefix).requiredRequirementCount",
-                    message: "DRC corpus coverage audit coverage family requirement counts exceed requiredRequirementCount.",
-                    suggestedActions: ["inspect_drc_corpus_coverage_families", "regenerate_drc_corpus_coverage_audit"]
-                ))
+            appendRequirementPartitionIssue(
+                &issues, required: family.requiredRequirementCount, satisfied: family.satisfiedRequirementCount,
+                missing: family.missingRequirementCount, familyPath: prefix
+            )
+            if summary.missingRequirementCount >= 0 {
+                appendCountUpperBoundIssue(
+                    &issues, value: family.missingRequirementCount, upperBound: summary.missingRequirementCount,
+                    fieldPath: "\(prefix).missingRequirementCount", upperBoundFieldPath: "summary.missingRequirementCount"
+                )
             }
             appendCoverageTagSetIssues(&issues, family: family, prefix: prefix)
         }
+    }
+
+    private func appendRequirementPartitionIssue(
+        _ issues: inout [DRCCorpusCoverageAuditIntegrityIssue],
+        required: Int, satisfied: Int, missing: Int, familyPath: String?
+    ) {
+        // Each negative input already has an individual issue.
+        guard required >= 0, satisfied >= 0, missing >= 0 else { return }
+        let (total, overflow) = satisfied.addingReportingOverflow(missing)
+        guard overflow || total != required else { return }
+        let excess = overflow || total > required
+        let scope = familyPath == nil ? "" : "family_"
+        let difference = excess ? "exceed_required" : "below_required"
+        let action = familyPath == nil ? "inspect_drc_corpus_coverage_policy" : "inspect_drc_corpus_coverage_families"
+        issues.append(.issue(
+            code: "drc_corpus_coverage_audit_\(scope)requirement_counts_\(difference)",
+            fieldPath: "\(familyPath ?? "summary").requiredRequirementCount",
+            message: "Satisfied and missing requirement counts must add up to the required count.",
+            suggestedActions: [action, "regenerate_drc_corpus_coverage_audit"]
+        ))
     }
 
     private func appendCoverageTagSetIssues(
@@ -258,8 +285,7 @@ extension DRCCorpusCoverageAudit {
                     suggestedActions: ["inspect_drc_corpus_coverage_actions", "regenerate_drc_corpus_coverage_audit"]
                 ))
             }
-            if !missingRequirementIDs.isEmpty,
-               !action.requirementID.isEmpty,
+            if !action.requirementID.isEmpty,
                !missingRequirementIDs.contains(action.requirementID) {
                 issues.append(.issue(
                     code: "drc_corpus_coverage_audit_dangling_suggested_action_requirement",
