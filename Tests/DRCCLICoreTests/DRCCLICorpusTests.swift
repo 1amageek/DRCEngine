@@ -464,17 +464,17 @@ extension DRCCLIOptionsTests {
         #expect(retained == profileBytes)
     }
 
-    @Test func rawCutLimitsMatchNativeGDSRules() async throws {
+    @Test func rawCutLimitsAndSplitMetalPlatesMatchNativeGDSRules() async throws {
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }
         let corpusURL = fixtureExternalOracleSpecURL("drc-native-magic-correlation-corpus.json")
         let data = try Data(contentsOf: corpusURL)
         let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: data)
-        let inputs = spec.cases.filter { $0.layoutPath.hasPrefix("Cuts/") }
-        try #require(inputs.count == 26)
+        let inputs = spec.cases.filter { $0.layoutPath.hasPrefix("Cuts/") || $0.layoutPath.hasPrefix("Plates/") }
+        try #require(inputs.count == 34)
         let cases = try inputs.map { input in
             let profile = try #require(input.technologyPath)
-            let clean = input.topCell.hasSuffix("_AT")
+            let clean = input.layoutPath.hasPrefix("Cuts/") ? input.topCell.hasSuffix("_AT") : input.caseID.hasSuffix("-clean")
             #expect(input.expectedPassed == clean)
             return DRCCorpusCase(
                 caseID: input.caseID,
@@ -487,7 +487,7 @@ extension DRCCLIOptionsTests {
                 expectedActiveErrorRuleIDs: input.expectedActiveErrorRuleIDs
             )
         }
-        let specURL = directory.appending(path: "cuts.json")
+        let specURL = directory.appending(path: "raw-layouts.json")
         try writeJSON(DRCCorpusSpec(cases: cases), to: specURL)
         let output = directory.appending(path: "results")
         let status = await DRCCLI.run(arguments: [
@@ -504,11 +504,11 @@ extension DRCCLIOptionsTests {
         let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: Data(contentsOf: specURL))
         try spec.validate()
 
-        #expect(spec.cases.count == 66)
+        #expect(spec.cases.count == 82)
         #expect(spec.acceptanceCriteria.requireIndependentOracle)
         #expect(spec.acceptanceCriteria.minimumOracleCaseCount == spec.cases.count)
         let ruleTags = spec.acceptanceCriteria.requiredCoverageTags.filter { $0.hasSuffix(".external-oracle") }
-        #expect(ruleTags.count == 33)
+        #expect(ruleTags.count == 37)
         for tag in ruleTags {
             let cases = spec.cases.filter { $0.coverageTags.contains(tag) }
             #expect(cases.contains {

@@ -1,7 +1,28 @@
 {
   "antennaRules": [],
   "contacts": [],
-  "derivedLayerRules": [],
+  "derivedLayerRules": [
+    {"id": "MET1_ERODE", "targetLayer": {"name": "MET1_ERODE", "purpose": "derived"}, "operation": "shrink", "sourceLayers": [{"name": "MET1", "purpose": "drawing"}], "operationDistance": 1.5},
+    {"id": "MET1_OPEN", "targetLayer": {"name": "MET1_OPEN", "purpose": "derived"}, "operation": "grow", "sourceLayers": [{"name": "MET1_ERODE", "purpose": "derived"}], "operationDistance": 1.5},
+    {"id": "MET1_GROW", "targetLayer": {"name": "MET1_GROW", "purpose": "derived"}, "operation": "grow", "sourceLayers": [{"name": "MET1_OPEN", "purpose": "derived"}], "operationDistance": 0.28},
+    {"id": "MET1_RING", "targetLayer": {"name": "MET1_RING", "purpose": "derived"}, "operation": "difference", "sourceLayers": [{"name": "MET1_GROW", "purpose": "derived"}, {"name": "MET1_OPEN", "purpose": "derived"}]},
+    {"id": "MET1_HALO", "targetLayer": {"name": "MET1_HALO", "purpose": "derived"}, "operation": "intersection", "sourceLayers": [{"name": "MET1_RING", "purpose": "derived"}, {"name": "MET1", "purpose": "drawing"}]},
+    {"id": "MET2_ERODE", "targetLayer": {"name": "MET2_ERODE", "purpose": "derived"}, "operation": "shrink", "sourceLayers": [{"name": "MET2", "purpose": "drawing"}], "operationDistance": 1.5},
+    {"id": "MET2_OPEN", "targetLayer": {"name": "MET2_OPEN", "purpose": "derived"}, "operation": "grow", "sourceLayers": [{"name": "MET2_ERODE", "purpose": "derived"}], "operationDistance": 1.5},
+    {"id": "MET2_GROW", "targetLayer": {"name": "MET2_GROW", "purpose": "derived"}, "operation": "grow", "sourceLayers": [{"name": "MET2_OPEN", "purpose": "derived"}], "operationDistance": 0.28},
+    {"id": "MET2_RING", "targetLayer": {"name": "MET2_RING", "purpose": "derived"}, "operation": "difference", "sourceLayers": [{"name": "MET2_GROW", "purpose": "derived"}, {"name": "MET2_OPEN", "purpose": "derived"}]},
+    {"id": "MET2_HALO", "targetLayer": {"name": "MET2_HALO", "purpose": "derived"}, "operation": "intersection", "sourceLayers": [{"name": "MET2_RING", "purpose": "derived"}, {"name": "MET2", "purpose": "drawing"}]},
+    {"id": "MET3_ERODE", "targetLayer": {"name": "MET3_ERODE", "purpose": "derived"}, "operation": "shrink", "sourceLayers": [{"name": "MET3", "purpose": "drawing"}], "operationDistance": 1.5},
+    {"id": "MET3_OPEN", "targetLayer": {"name": "MET3_OPEN", "purpose": "derived"}, "operation": "grow", "sourceLayers": [{"name": "MET3_ERODE", "purpose": "derived"}], "operationDistance": 1.5},
+    {"id": "MET3_GROW", "targetLayer": {"name": "MET3_GROW", "purpose": "derived"}, "operation": "grow", "sourceLayers": [{"name": "MET3_OPEN", "purpose": "derived"}], "operationDistance": 0.4},
+    {"id": "MET3_RING", "targetLayer": {"name": "MET3_RING", "purpose": "derived"}, "operation": "difference", "sourceLayers": [{"name": "MET3_GROW", "purpose": "derived"}, {"name": "MET3_OPEN", "purpose": "derived"}]},
+    {"id": "MET3_HALO", "targetLayer": {"name": "MET3_HALO", "purpose": "derived"}, "operation": "intersection", "sourceLayers": [{"name": "MET3_RING", "purpose": "derived"}, {"name": "MET3", "purpose": "drawing"}]},
+    {"id": "MET4_ERODE", "targetLayer": {"name": "MET4_ERODE", "purpose": "derived"}, "operation": "shrink", "sourceLayers": [{"name": "MET4", "purpose": "drawing"}], "operationDistance": 1.5},
+    {"id": "MET4_OPEN", "targetLayer": {"name": "MET4_OPEN", "purpose": "derived"}, "operation": "grow", "sourceLayers": [{"name": "MET4_ERODE", "purpose": "derived"}], "operationDistance": 1.5},
+    {"id": "MET4_GROW", "targetLayer": {"name": "MET4_GROW", "purpose": "derived"}, "operation": "grow", "sourceLayers": [{"name": "MET4_OPEN", "purpose": "derived"}], "operationDistance": 0.4},
+    {"id": "MET4_RING", "targetLayer": {"name": "MET4_RING", "purpose": "derived"}, "operation": "difference", "sourceLayers": [{"name": "MET4_GROW", "purpose": "derived"}, {"name": "MET4_OPEN", "purpose": "derived"}]},
+    {"id": "MET4_HALO", "targetLayer": {"name": "MET4_HALO", "purpose": "derived"}, "operation": "intersection", "sourceLayers": [{"name": "MET4_RING", "purpose": "derived"}, {"name": "MET4", "purpose": "drawing"}]}
+  ],
   "enclosureRules": [
     {
       "allowsPassThrough": false,
@@ -153,7 +174,27 @@
       "minSpacing": 1.6,
       "minWidth": 1.6,
       "requiresRectangular": false
-    }
+    },
+    {"layerID": {"name": "MET1_ERODE", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET1_OPEN", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET1_GROW", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET1_RING", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET1_HALO", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0.28, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET2_ERODE", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET2_OPEN", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET2_GROW", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET2_RING", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET2_HALO", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0.28, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET3_ERODE", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET3_OPEN", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET3_GROW", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET3_RING", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET3_HALO", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0.4, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET4_ERODE", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET4_OPEN", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET4_GROW", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET4_RING", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false},
+    {"layerID": {"name": "MET4_HALO", "purpose": "derived"}, "minWidth": 0, "minArea": 0, "minSpacing": 0.4, "minDensity": 0, "maxDensity": 1, "maskColors": [], "requiresRectangular": false}
   ],
   "layers": [
     {

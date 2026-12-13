@@ -59,3 +59,19 @@ The scope is minimum dimensions and interacting upper covers only. Maximum
 cut size, arrays, directional enclosure and absent covers are unverified.
 Keep GDS and Magic layout coverage distinct. The built-in generated metal
 profile remains separate from this file-based cut correlation profile.
+
+## Spacing of features attached to a large metal plate
+
+The MET1–4 profile follows the pinned Sky130A Magic full-style CIF
+operations for m1_large_halo through m4_large_halo on cell-local
+rectilinear GDS. Open each layer by shrinking and growing 1.5 µm.
+Subtract that opening from its expansion by 0.28 µm for MET1/2 or
+0.40 µm for MET3/4. Intersect the remainder with the original layer.
+Apply that same spacing to the resulting features. Intermediate masks
+are construction layers and do not carry physical width or area rules.
+
+Use the [layout shrink contract](../semiconductor-layout/SPEC.md).
+The same touching plate, whole or split at x = 2 µm, must yield the
+same active rule IDs and decision on each backend for both spacing cases.
+Keep the full Magic style for the comparisons. No global hierarchy or
+arbitrary-angle equivalence follows from these cell-local examples.

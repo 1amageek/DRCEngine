@@ -7,7 +7,7 @@
     "minimumPassRate" : 1,
     "minimumDurationBudgetPassRate" : 1,
     "minimumOracleAgreementRate" : 1,
-    "minimumOracleCaseCount" : 66,
+    "minimumOracleCaseCount" : 82,
     "requireIndependentOracle" : true,
     "allowPrimaryExecutionFailures" : false,
     "allowOracleExecutionFailures" : false,
@@ -34,6 +34,10 @@
       "drc.enclosure.via4.met5.external-oracle",
       "drc.spacing",
       "drc.spacing.external-oracle",
+      "drc.spacing.large-attached.external-oracle",
+      "drc.spacing.large-attached.met2.external-oracle",
+      "drc.spacing.large-attached.met3.external-oracle",
+      "drc.spacing.large-attached.met4.external-oracle",
       "drc.spacing.met2.external-oracle",
       "drc.spacing.met3.external-oracle",
       "drc.spacing.met4.external-oracle",
@@ -1052,6 +1056,286 @@
       "expectedPassed" : false,
       "expectedActiveErrorRuleIDs" : ["enclosure.MET5.drawing.VIA4.cut"],
       "expectedOracleActiveErrorRuleIDs" : ["met5.3"]
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met1-large-attached-spacing-violation",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["diagnostic.rule-id", "drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.external-oracle", "drc.spacing.large-attached.fail", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal1LargeAttachedSpacingViolation",
+        "technologyPath" : "sky130-magic-gds-export-profile.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-native-magic-met1-large-attached-spacing-violation.gds",
+      "topCell" : "SKY130_MET1_LARGE_ATTACHED_SPACING_VIOLATION",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : ["met1.3a"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET1_HALO.derived.minSpacing"]
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met1-large-attached-spacing-clean",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.external-oracle", "drc.spacing.large-attached.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal1LargeAttachedSpacingClean",
+        "technologyPath" : "sky130-magic-gds-export-profile.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-native-magic-met1-large-attached-spacing-clean.gds",
+      "topCell" : "SKY130_MET1_LARGE_ATTACHED_SPACING_CLEAN",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : []
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met2-large-attached-spacing-violation",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["diagnostic.rule-id", "drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.fail", "drc.spacing.large-attached.met2", "drc.spacing.large-attached.met2.external-oracle", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal2LargeAttachedSpacingViolation",
+        "technologyPath" : "sky130-magic-gds-export-profile.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-native-magic-met2-large-attached-spacing-violation.gds",
+      "topCell" : "SKY130_MET2_LARGE_ATTACHED_SPACING_VIOLATION",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : ["met2.3a"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET2_HALO.derived.minSpacing"]
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met2-large-attached-spacing-clean",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.met2", "drc.spacing.large-attached.met2.external-oracle", "drc.spacing.large-attached.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal2LargeAttachedSpacingClean",
+        "technologyPath" : "sky130-magic-gds-export-profile.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-native-magic-met2-large-attached-spacing-clean.gds",
+      "topCell" : "SKY130_MET2_LARGE_ATTACHED_SPACING_CLEAN",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : []
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met3-large-attached-spacing-violation",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["diagnostic.rule-id", "drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.fail", "drc.spacing.large-attached.met3", "drc.spacing.large-attached.met3.external-oracle", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal3LargeAttachedSpacingViolation",
+        "technologyPath" : "sky130-magic-gds-export-profile.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-native-magic-met3-large-attached-spacing-violation.gds",
+      "topCell" : "SKY130_MET3_LARGE_ATTACHED_SPACING_VIOLATION",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : ["met3.3c"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET3_HALO.derived.minSpacing"]
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met3-large-attached-spacing-clean",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.met3", "drc.spacing.large-attached.met3.external-oracle", "drc.spacing.large-attached.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal3LargeAttachedSpacingClean",
+        "technologyPath" : "sky130-magic-gds-export-profile.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-native-magic-met3-large-attached-spacing-clean.gds",
+      "topCell" : "SKY130_MET3_LARGE_ATTACHED_SPACING_CLEAN",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : []
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met4-large-attached-spacing-violation",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["diagnostic.rule-id", "drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.fail", "drc.spacing.large-attached.met4", "drc.spacing.large-attached.met4.external-oracle", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal4LargeAttachedSpacingViolation",
+        "technologyPath" : "sky130-magic-gds-export-profile.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-native-magic-met4-large-attached-spacing-violation.gds",
+      "topCell" : "SKY130_MET4_LARGE_ATTACHED_SPACING_VIOLATION",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : ["met4.5a"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET4_HALO.derived.minSpacing"]
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "sky130-native-magic-met4-large-attached-spacing-clean",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.met4", "drc.spacing.large-attached.met4.external-oracle", "drc.spacing.large-attached.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "generatedLayoutFixture" : {
+        "format" : "gds",
+        "kind" : "sky130MagicMetal4LargeAttachedSpacingClean",
+        "technologyPath" : "sky130-magic-gds-export-profile.json"
+      },
+      "layoutFormat" : "gds",
+      "layoutPath" : "generated/sky130-native-magic-met4-large-attached-spacing-clean.gds",
+      "topCell" : "SKY130_MET4_LARGE_ATTACHED_SPACING_CLEAN",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : []
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "split-sky130-native-magic-met1-large-attached-spacing-violation",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["diagnostic.rule-id", "drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.external-oracle", "drc.spacing.large-attached.fail", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "layoutFormat" : "gds",
+      "layoutPath" : "Plates/split-sky130-native-magic-met1-large-attached-spacing-violation.gds",
+      "topCell" : "SPLIT0",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : ["met1.3a"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET1_HALO.derived.minSpacing"],
+      "technologyPath" : "sky130-magic-gds-export-profile.json"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "split-sky130-native-magic-met1-large-attached-spacing-clean",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.external-oracle", "drc.spacing.large-attached.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "layoutFormat" : "gds",
+      "layoutPath" : "Plates/split-sky130-native-magic-met1-large-attached-spacing-clean.gds",
+      "topCell" : "SPLIT1",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : [],
+      "technologyPath" : "sky130-magic-gds-export-profile.json"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "split-sky130-native-magic-met2-large-attached-spacing-violation",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["diagnostic.rule-id", "drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.fail", "drc.spacing.large-attached.met2", "drc.spacing.large-attached.met2.external-oracle", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "layoutFormat" : "gds",
+      "layoutPath" : "Plates/split-sky130-native-magic-met2-large-attached-spacing-violation.gds",
+      "topCell" : "SPLIT2",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : ["met2.3a"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET2_HALO.derived.minSpacing"],
+      "technologyPath" : "sky130-magic-gds-export-profile.json"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "split-sky130-native-magic-met2-large-attached-spacing-clean",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.met2", "drc.spacing.large-attached.met2.external-oracle", "drc.spacing.large-attached.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "layoutFormat" : "gds",
+      "layoutPath" : "Plates/split-sky130-native-magic-met2-large-attached-spacing-clean.gds",
+      "topCell" : "SPLIT3",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : [],
+      "technologyPath" : "sky130-magic-gds-export-profile.json"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "split-sky130-native-magic-met3-large-attached-spacing-violation",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["diagnostic.rule-id", "drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.fail", "drc.spacing.large-attached.met3", "drc.spacing.large-attached.met3.external-oracle", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "layoutFormat" : "gds",
+      "layoutPath" : "Plates/split-sky130-native-magic-met3-large-attached-spacing-violation.gds",
+      "topCell" : "SPLIT4",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : ["met3.3c"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET3_HALO.derived.minSpacing"],
+      "technologyPath" : "sky130-magic-gds-export-profile.json"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "split-sky130-native-magic-met3-large-attached-spacing-clean",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.met3", "drc.spacing.large-attached.met3.external-oracle", "drc.spacing.large-attached.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "layoutFormat" : "gds",
+      "layoutPath" : "Plates/split-sky130-native-magic-met3-large-attached-spacing-clean.gds",
+      "topCell" : "SPLIT5",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : [],
+      "technologyPath" : "sky130-magic-gds-export-profile.json"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "split-sky130-native-magic-met4-large-attached-spacing-violation",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["diagnostic.rule-id", "drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.fail", "drc.spacing.large-attached.met4", "drc.spacing.large-attached.met4.external-oracle", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : false,
+      "layoutFormat" : "gds",
+      "layoutPath" : "Plates/split-sky130-native-magic-met4-large-attached-spacing-violation.gds",
+      "topCell" : "SPLIT6",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : ["met4.5a"],
+      "expectedActiveErrorRuleIDs" : ["layer.MET4_HALO.derived.minSpacing"],
+      "technologyPath" : "sky130-magic-gds-export-profile.json"
+    },
+    {
+      "backendID" : "native-gds",
+      "caseID" : "split-sky130-native-magic-met4-large-attached-spacing-clean",
+      "additionalEnvironment" : {
+        "MAGIC_DRC_STYLE" : "drc(full)"
+      },
+      "coverageTags" : ["drc.spacing", "drc.spacing.large-attached", "drc.spacing.large-attached.met4", "drc.spacing.large-attached.met4.external-oracle", "drc.spacing.large-attached.pass", "external.magic", "layout.gds", "native.layout-verify", "sky130"],
+      "expectedPassed" : true,
+      "layoutFormat" : "gds",
+      "layoutPath" : "Plates/split-sky130-native-magic-met4-large-attached-spacing-clean.gds",
+      "topCell" : "SPLIT7",
+      "oracleBackendID" : "magic",
+      "expectedOracleActiveErrorRuleIDs" : [],
+      "technologyPath" : "sky130-magic-gds-export-profile.json"
     }
   ]
 }
