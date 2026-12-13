@@ -1,4 +1,5 @@
 import Foundation
+import CircuiteFoundation
 import DRCCore
 import LayoutCore
 import LayoutTech
@@ -36,7 +37,7 @@ struct DRCCorpusGeneratedTechnologyFactory: Sendable {
         case "sampleProcessMinimumCut":
             return sampleProcessMinimumCutTechnology()
         case "sky130MagicMetal1":
-            return sky130MagicMetal1Technology()
+            return try sky130MagicMetal1Technology()
         default:
             throw DRCError.invalidInput("Unsupported generated DRC technology fixture: \(name)")
         }
@@ -59,7 +60,9 @@ struct DRCCorpusGeneratedTechnologyFactory: Sendable {
         return technology
     }
 
-    private func sky130MagicMetal1Technology() -> LayoutTechDatabase {
+    private func sky130MagicMetal1Technology() throws -> LayoutTechDatabase {
+        // The exact wide-spacing operation uses half of 3.005 µm (1,502.5 nm).
+        let scale = try DatabaseUnitScale(databaseUnitsPerMicrometer: 2_000)
         let localInterconnect = LayoutLayerID(name: "LI", purpose: "drawing")
         let mcon = LayoutLayerID(name: "MCON", purpose: "cut")
         let metal1 = LayoutLayerID(name: "MET1", purpose: "drawing")
@@ -68,7 +71,7 @@ struct DRCCorpusGeneratedTechnologyFactory: Sendable {
         let via2 = LayoutLayerID(name: "VIA2", purpose: "cut")
         let metal3 = LayoutLayerID(name: "MET3", purpose: "drawing")
         return LayoutTechDatabase(
-            units: .defaultUnits,
+            units: LayoutUnits(scale: scale),
             grid: 0.005,
             layers: [
                 LayoutLayerDefinition(

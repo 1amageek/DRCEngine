@@ -9,6 +9,13 @@ Existing module responsibilities remain governed by the parent package contract;
 the detailed change scope here is its electrical-context integration boundary.
 Layout geometry, device recognition and physical rule semantics remain lower-owner contracts.
 
+For [generated correlation inputs](../../SPEC.md), the built-in technology
+defines the database units and the input factory transfers them to the
+generated document before export. The Sky130 Metal1 profile needs two database
+units per nanometer to represent half its 3.005 µm wide-metal threshold.
+This keeps physical lengths, areas and manufacturing grid unchanged. The
+layout importer and exact DRC evaluator consume the declared scale.
+
 ## Related Designs
 | Design | Relationship | Contract Used | Summary | Cautions |
 |---|---|---|---|---|

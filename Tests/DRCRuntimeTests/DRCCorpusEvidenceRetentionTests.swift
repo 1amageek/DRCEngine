@@ -6,6 +6,36 @@ import DRCRuntime
 
 @Suite("DRC corpus evidence retention")
 struct DRCCorpusEvidenceRetentionTests {
+    @Test func sky130GeneratedMetalUsesRepresentableWideRuleHalves() async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let specURL = directory.appending(path: "metal.json")
+        let cases = [true, false].map { clean in
+            DRCCorpusCase(
+                caseID: clean ? "clean" : "narrow",
+                layoutPath: clean ? "clean.gds" : "narrow.gds",
+                topCell: clean ? "SKY130_MET1_WIDTH_CLEAN" : "SKY130_MET1_WIDTH_VIOLATION",
+                layoutFormat: .gds,
+                generatedLayoutFixture: DRCGeneratedLayoutFixture(
+                    kind: clean ? "sky130MagicMetal1WidthClean" : "sky130MagicMetal1WidthViolation",
+                    technology: "sky130MagicMetal1"
+                ),
+                backendID: "native-gds",
+                expectedPassed: clean,
+                expectedActiveErrorRuleIDs: clean ? [] : ["layer.MET1.drawing.minWidth"]
+            )
+        }
+        try writeJSON(DRCCorpusSpec(cases: cases), to: specURL)
+        let report = try await DRCCorpusRunner().run(
+            specURL: specURL, outputDirectory: directory.appending(path: "output")
+        )
+        #expect(report.matchedCaseCount == 2)
+        for result in report.caseResults {
+            #expect(result.actualPassed == result.expectedPassed)
+            #expect(result.actualActiveErrorRuleIDs == result.expectedActiveErrorRuleIDs)
+        }
+    }
+
     @Test func corpusRunnerRetainsPrimaryAndOracleArtifactsForDisagreementEvidence() async throws {
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }
