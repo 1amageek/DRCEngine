@@ -464,16 +464,51 @@ extension DRCCLIOptionsTests {
         #expect(retained == profileBytes)
     }
 
+    @Test func rawCutLimitsMatchNativeGDSRules() async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let corpusURL = fixtureExternalOracleSpecURL("drc-native-magic-correlation-corpus.json")
+        let data = try Data(contentsOf: corpusURL)
+        let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: data)
+        let inputs = spec.cases.filter { $0.layoutPath.hasPrefix("Cuts/") }
+        try #require(inputs.count == 26)
+        let cases = try inputs.map { input in
+            let profile = try #require(input.technologyPath)
+            let clean = input.topCell.hasSuffix("_AT")
+            #expect(input.expectedPassed == clean)
+            return DRCCorpusCase(
+                caseID: input.caseID,
+                layoutPath: corpusURL.deletingLastPathComponent().appending(path: input.layoutPath).path(percentEncoded: false),
+                topCell: input.topCell,
+                layoutFormat: .gds,
+                technologyPath: fixtureExternalOracleSpecURL(profile).path(percentEncoded: false),
+                backendID: "native-gds",
+                expectedPassed: clean,
+                expectedActiveErrorRuleIDs: input.expectedActiveErrorRuleIDs
+            )
+        }
+        let specURL = directory.appending(path: "cuts.json")
+        try writeJSON(DRCCorpusSpec(cases: cases), to: specURL)
+        let output = directory.appending(path: "results")
+        let status = await DRCCLI.run(arguments: [
+            "--corpus", specURL.path(percentEncoded: false), "--out", output.path(percentEncoded: false),
+        ])
+        #expect(status == 0)
+        let reportData = try Data(contentsOf: output.appending(path: "drc-corpus-report.json"))
+        let report = try JSONDecoder().decode(DRCCorpusReport.self, from: reportData)
+        #expect(report.matchedCaseCount == cases.count)
+    }
+
     @Test func nativeMagicCorrelationCorpusDeclaresIndependentBackendsAndRuleAssertions() throws {
         let specURL = fixtureExternalOracleSpecURL("drc-native-magic-correlation-corpus.json")
         let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: Data(contentsOf: specURL))
         try spec.validate()
 
-        #expect(spec.cases.count == 40)
+        #expect(spec.cases.count == 66)
         #expect(spec.acceptanceCriteria.requireIndependentOracle)
         #expect(spec.acceptanceCriteria.minimumOracleCaseCount == spec.cases.count)
         let ruleTags = spec.acceptanceCriteria.requiredCoverageTags.filter { $0.hasSuffix(".external-oracle") }
-        #expect(ruleTags.count == 19)
+        #expect(ruleTags.count == 33)
         for tag in ruleTags {
             let cases = spec.cases.filter { $0.coverageTags.contains(tag) }
             #expect(cases.contains {

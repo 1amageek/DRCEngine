@@ -34,3 +34,28 @@ Each pair requires the native rule and corresponding deck ID on failure,
 empty IDs on success, and both backends completing in budget. This checks
 specific geometries and rules only. Attached spacing, angles, cut rules,
 marker correspondence and process qualification have separate requirements.
+
+## Cut dimensions on imported GDS
+
+The external correlation profile checks the raw drawing before Magic's
+CIF import growth. Use the pinned Sky130A nominal HD technology LEF
+(`libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef`, CUT WIDTH,
+SPACING and ENCLOSURE ABOVE) with the same revision as the metal tests.
+
+| Layer | Minimum width (nm) | Spacing (nm) | Isotropic upper overlap (nm) |
+| --- | ---: | ---: | ---: |
+| MCON | 170 | 190 | — |
+| VIA1 | 150 | 170 | — |
+| VIA2 | 200 | 200 | 65 |
+| VIA3 | 200 | 200 | 65 |
+| VIA4 | 800 | 800 | 310 |
+
+The 26 single-cell inputs under `ExternalOracle/Cuts` use 2,000 DBU/µm.
+Each pair changes a single distance from the stated limit to 5 nm below
+the limit. Width changes the horizontal side, spacing changes the gap
+between two squares, and enclosure moves the upper metal's left edge.
+Both tools must accept the limit and report the corresponding rule below it.
+The scope is minimum dimensions and interacting upper covers only. Maximum
+cut size, arrays, directional enclosure and absent covers are unverified.
+Keep GDS and Magic layout coverage distinct. The built-in generated metal
+profile remains separate from this file-based cut correlation profile.

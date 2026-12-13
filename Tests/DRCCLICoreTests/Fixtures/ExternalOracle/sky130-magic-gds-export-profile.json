@@ -2,7 +2,26 @@
   "antennaRules": [],
   "contacts": [],
   "derivedLayerRules": [],
-  "enclosureRules": [],
+  "enclosureRules": [
+    {
+      "allowsPassThrough": false,
+      "innerLayer": {"name": "VIA2", "purpose": "cut"},
+      "outerLayer": {"name": "MET3", "purpose": "drawing"},
+      "minEnclosure": 0.065
+    },
+    {
+      "allowsPassThrough": false,
+      "innerLayer": {"name": "VIA3", "purpose": "cut"},
+      "outerLayer": {"name": "MET4", "purpose": "drawing"},
+      "minEnclosure": 0.065
+    },
+    {
+      "allowsPassThrough": false,
+      "innerLayer": {"name": "VIA4", "purpose": "cut"},
+      "outerLayer": {"name": "MET5", "purpose": "drawing"},
+      "minEnclosure": 0.31
+    }
+  ],
   "exactOverlapRules": [],
   "extensionRules": [],
   "forbiddenLayerRules": [],
@@ -24,7 +43,7 @@
       "maxDensity": 1,
       "minArea": 0,
       "minDensity": 0,
-      "minSpacing": 0.17,
+      "minSpacing": 0.19,
       "minWidth": 0.17,
       "requiresRectangular": false
     },
@@ -49,7 +68,7 @@
       "minArea": 0,
       "minDensity": 0,
       "minSpacing": 0.17,
-      "minWidth": 0.26,
+      "minWidth": 0.15,
       "requiresRectangular": false
     },
     {
@@ -72,8 +91,8 @@
       "maxDensity": 1,
       "minArea": 0,
       "minDensity": 0,
-      "minSpacing": 0.20,
-      "minWidth": 0.28,
+      "minSpacing": 0.2,
+      "minWidth": 0.2,
       "requiresRectangular": false
     },
     {
@@ -96,8 +115,8 @@
       "maxDensity": 1,
       "minArea": 0,
       "minDensity": 0,
-      "minSpacing": 0.20,
-      "minWidth": 0.32,
+      "minSpacing": 0.2,
+      "minWidth": 0.2,
       "requiresRectangular": false
     },
     {
@@ -120,8 +139,8 @@
       "maxDensity": 1,
       "minArea": 0,
       "minDensity": 0,
-      "minSpacing": 0.42,
-      "minWidth": 1.18,
+      "minSpacing": 0.8,
+      "minWidth": 0.8,
       "requiresRectangular": false
     },
     {
