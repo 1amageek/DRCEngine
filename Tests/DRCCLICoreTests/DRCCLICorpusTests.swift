@@ -523,12 +523,14 @@ extension DRCCLIOptionsTests {
         let data = try Data(contentsOf: corpusURL)
         let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: data)
         let inputs = spec.cases.filter { $0.generatedLayoutFixture == nil }
-        try #require(inputs.count == 54)
+        try #require(inputs.count == 74)
         let cases = try inputs.map { input in
             let profile = try #require(input.technologyPath)
-            let clean = input.topCell.hasSuffix("_AT") || input.caseID.hasSuffix("-clean")
-                || input.topCell.hasSuffix("_X") || input.topCell.hasSuffix("_Y")
-            #expect(input.expectedPassed == clean)
+            if !input.coverageTags.contains("drc.tech.layer-map") {
+                let clean = input.topCell.hasSuffix("_AT") || input.caseID.hasSuffix("-clean")
+                    || input.topCell.hasSuffix("_X") || input.topCell.hasSuffix("_Y")
+                #expect(input.expectedPassed == clean)
+            }
             return DRCCorpusCase(
                 caseID: input.caseID,
                 layoutPath: corpusURL.deletingLastPathComponent().appending(path: input.layoutPath).path(percentEncoded: false),
@@ -536,7 +538,7 @@ extension DRCCLIOptionsTests {
                 layoutFormat: input.layoutFormat,
                 technologyPath: fixtureExternalOracleSpecURL(profile).path(percentEncoded: false),
                 backendID: "native-gds",
-                expectedPassed: clean,
+                expectedPassed: input.expectedPassed,
                 expectedActiveErrorRuleIDs: input.expectedActiveErrorRuleIDs
             )
         }
@@ -550,6 +552,39 @@ extension DRCCLIOptionsTests {
         let reportData = try Data(contentsOf: output.appending(path: "drc-corpus-report.json"))
         let report = try JSONDecoder().decode(DRCCorpusReport.self, from: reportData)
         #expect(report.matchedCaseCount == cases.count)
+    }
+
+    @Test func gdsLayerMappingChangesOnlyTheLayerWord() throws {
+        let url = fixtureExternalOracleSpecURL("drc-native-magic-correlation-corpus.json")
+        let data = try Data(contentsOf: url)
+        let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: data)
+        let mapped = spec.cases.filter { $0.coverageTags.contains("drc.tech.layer-map") }
+        try #require(mapped.count == 20)
+        for width in [135, 140, 300, 1600] {
+            let reference = url.deletingLastPathComponent().appending(path: "LayerMap/met1-w\(width).gds")
+            let bytes = try Data(contentsOf: reference)
+            // GDSII LAYER 68 immediately followed by DATATYPE 20.
+            let pair = Data([0, 6, 13, 2, 0, 68, 0, 6, 14, 2, 0, 20])
+            let location = try #require(bytes.range(of: pair))
+            for (offset, minimum) in [140, 140, 300, 300, 1600].enumerated() {
+                let metal = offset + 1
+                let name = "sky130-map-met\(metal)-w\(width)"
+                let item = try #require(mapped.first { $0.caseID == name })
+                let passed = width >= minimum
+                #expect(item.coverageTags.contains("drc.input.gds"))
+                #expect(item.technologyPath == "sky130-magic-gds-export-profile.json")
+                #expect(item.generatedLayoutFixture == nil)
+                #expect(item.topCell == "MAP_W\(width)")
+                #expect(item.expectedPassed == passed)
+                #expect(item.expectedActiveErrorRuleIDs == (passed ? [] : ["layer.MET\(metal).drawing.minWidth"]))
+                #expect(item.expectedOracleActiveErrorRuleIDs == (passed ? [] : ["met\(metal).1"]))
+                var expected = bytes
+                expected[location.lowerBound + 5] = UInt8(68 + offset)
+                let path = url.deletingLastPathComponent().appending(path: item.layoutPath)
+                let actual = try Data(contentsOf: path)
+                #expect(actual == expected)
+            }
+        }
     }
 
     @Test func isolatedAngleCasesRequireExactNativeRuleIDs() async throws {
@@ -594,7 +629,7 @@ extension DRCCLIOptionsTests {
         let spec = try JSONDecoder().decode(DRCCorpusSpec.self, from: Data(contentsOf: specURL))
         try spec.validate()
 
-        #expect(spec.cases.count == 112)
+        #expect(spec.cases.count == 132)
         #expect(spec.acceptanceCriteria.requireIndependentOracle)
         #expect(spec.acceptanceCriteria.minimumOracleCaseCount == spec.cases.count)
         let ruleTags = spec.acceptanceCriteria.requiredCoverageTags.filter { $0.hasSuffix(".external-oracle") }

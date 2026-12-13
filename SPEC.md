@@ -192,3 +192,27 @@ the same count. Verify duplicates, edge and corner contacts, transitive
 bridges, a one-ULP gap and unrelated nets. Standard masks delegate the
 corresponding rule to LayoutVerify. Replay both CLI formats with identical,
 overlapping, edge-adjacent and separated cuts.
+
+## Native GDS layer mapping against Magic
+
+For the pinned Sky130A deck, hold the entire GDS byte stream constant
+within each width group except the LAYER word. Apply the existing export
+profile to the original GDS. Check Metal1 through Metal5, GDS 68 through
+72 with datatype 20, using the independent full Magic deck.
+
+| Rectangle width in nm | Accepted layers | Required failures |
+| --- | --- | --- |
+| 135 | None | MET1 through MET5 |
+| 140 | MET1, MET2 | MET3 through MET5 |
+| 300 | MET1 through MET4 | MET5 |
+| 1600 | All five | None |
+
+Use one 32 µm long rectangle on the 5 nm grid at 2,000 DBU/µm. Its
+smallest area is 4.32 µm², above the largest minimum area of 4 µm².
+Check the exact layer-specific native minimum width and Magic metN.1
+identifiers on failures and no error IDs on success. Compare both retained
+input hashes with the fixture. Check a swapped Metal1/Metal3 profile as a
+negative control. Preserve the original 112 independent cases and ordinary
+regression cases, their separate evidence kinds and the audit policy.
+This stateless comparison establishes only the five drawing-layer mappings
+and these rectangular samples. It grants no cut-count or process qualification.
