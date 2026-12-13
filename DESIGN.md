@@ -1,7 +1,7 @@
 # DRCEngine Design Contract
 
 ## Purpose and Scope
-DRCEngine is the independent DRC package in the [LSI system](../DESIGN.md).
+DRCEngine is the independent DRC package in the [LSI system](../../DESIGN.md).
 It evaluates native physical and antenna rules or records an explicitly selected
 external tool's observations. The affected module authorities are the direct
 children indexed below; existing foundry-import, parser and persistence paths
@@ -17,15 +17,15 @@ Xcircuite and DesignFlowKernel own project, candidate and approval lifecycle.
 ## Related Designs
 | Design | Relationship | Contract Used | Summary | Cautions |
 |---|---|---|---|---|
-| [LSI](../DESIGN.md) | parent | Standalone signoff composition | Package context | Native correctness does not imply production qualification |
+| [LSI](../../DESIGN.md) | parent | Standalone signoff composition | Package context | Native correctness does not imply production qualification |
 | [DRCCore](Sources/DRCCore/DESIGN.md) | child | Requests and backend admission | Shared typed contract | New wire fields are required |
 | [DRCNative](Sources/DRCNative/DESIGN.md) | child | Standard-mask and rectangle-layout execution | Native primary backend | Input formats have distinct capabilities |
 | [DRCAdapters](Sources/DRCAdapters/DESIGN.md) | child | External execution and explicit refusal | Optional external observations | Unsupported semantics cannot be ignored |
 | [DRCRuntime](Sources/DRCRuntime/DESIGN.md) | child | Dispatch and retained request truth | Execution composition | Retained context must match actual dispatch |
 | [DRCCLICore](Sources/DRCCLICore/DESIGN.md) | child | Typed command intake | Developer and Agent operation | Invalid input refuses before execution |
 | [LayoutVerify](../semiconductor-layout/Sources/LayoutVerify/DESIGN.md) | depends on | Exact physical geometry and prepared electrical snapshot | Native rule owner | Electrical interpretation does not replace the full mask |
-| [CircuiteFoundation](../CircuiteFoundation/DESIGN.md) | depends on | Engine, artifact and provenance vocabulary | Cross-package floor | A URL alone is not attested evidence |
-| [Xcircuite](../Xcircuite/DESIGN.md) | used by | Candidate-bound signoff execution | Flow composition | Exact source and request artifacts must be retained |
+| [CircuiteFoundation](../../Foundation/CircuiteFoundation/DESIGN.md) | depends on | Engine, artifact and provenance vocabulary | Cross-package floor | A URL alone is not attested evidence |
+| [Xcircuite](../../Platform/Xcircuite/DESIGN.md) | used by | Candidate-bound signoff execution | Flow composition | Exact source and request artifacts must be retained |
 
 ## Architecture
 ```mermaid
@@ -85,7 +85,7 @@ Core and Runtime tests own codec, admission and retained-request truth. Native
 tests execute the same standard mask under paired contexts, preserve a real metal
 bypass short and refuse unsupported device preparation. CLI tests execute actual
 commands and verify persisted options/request digests and before-I/O refusal.
-The [same-candidate owner](../Xcircuite/Tests/PhysicalInverterPhysicalCandidateFlowTests/DESIGN.md)
+The [same-candidate owner](../../Platform/Xcircuite/Tests/PhysicalInverterPhysicalCandidateFlowTests/DESIGN.md)
 executes the original 92 PATH mask through all five feedback stages and subsequent
 human review, CAS and retention/collection. These are native CPU proofs; they do
 not establish foundry/process/corner, distributed-RC, Metal, WASM or Embedded qualification.
@@ -122,10 +122,10 @@ sources from the previously verified `f66c9b0` and `c00511a` revisions.
 At compatibility adoption `3e542de`, DRCEngine production and test sources remained
 unchanged from `122f5a7`. Subsequent failure forwarding is owned by
 [DRCRuntime](Sources/DRCRuntime/DESIGN.md), with its separate
-[Runtime proof](../.verification/runs/s3-stageIII-20261013-2e1f3af7/drcr-engine-failure/completion.json).
+[Runtime proof](../../.verification/runs/s3-stageIII-20261013-2e1f3af7/drcr-engine-failure/completion.json).
 Native adoption verifies clean standard-mask execution and exact-geometry refusal
 through the existing backend and actual CLI, retaining published artifact byte
 integrity. Existing rule and corpus evidence retains its original scope.
 Exact pins, source hashes and consuming results belong to the
-[compatibility evidence](../.verification/runs/s3-stageIII-20261013-2e1f3af7/s3m-drc/completion.json).
+[compatibility evidence](../../.verification/runs/s3-stageIII-20261013-2e1f3af7/s3m-drc/completion.json).
 This is macOS CPU compatibility, not process, Metal or release qualification.

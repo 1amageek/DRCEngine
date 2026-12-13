@@ -23,7 +23,7 @@ layout importer and exact DRC evaluator consume the declared scale.
 | [ElectricalContext](../DRCCore/ElectricalContext/DESIGN.md) | depends on | Explicit profile and capability admission | Single authority for portable context semantics | No policy inference or legacy decoding |
 | [DRCNative](../DRCNative/DESIGN.md) | depends on | Native profile mapping | Actual execution composition | Capability declaration must match execution |
 | [DRCAdapters](../DRCAdapters/DESIGN.md) | depends on | Direct external admission | Existing external backend lane | Unsupported policy fails before I/O |
-| [SignoffToolSupport](../../../SignoffToolSupport/DESIGN.md) | depends on | Typed process failure and explicit cleanup handle | Preserve lower failure ownership | Runtime never replaces raw bytes or a pending owner with a string |
+| [SignoffToolSupport](../../../../Foundation/SignoffToolSupport/DESIGN.md) | depends on | Typed process failure and explicit cleanup handle | Preserve lower failure ownership | Runtime never replaces raw bytes or a pending owner with a string |
 
 ## Architecture
 ```text
