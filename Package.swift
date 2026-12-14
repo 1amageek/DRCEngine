@@ -3,17 +3,17 @@ import PackageDescription
 
 let circuiteFoundationDependency: Package.Dependency = .package(
     url: "https://github.com/1amageek/CircuiteFoundation.git",
-    revision: "c952ac5ebe3c21bf0cbd6d6ac239130efd732b3a"
+    exact: "26.1021.1"
 )
 
 let signoffToolSupportDependency: Package.Dependency = .package(
     url: "https://github.com/1amageek/SignoffToolSupport.git",
-    revision: "9cca85eb46bdec65d5c054d43a9f00a892490160"
+    revision: "e15ea6cd60ca1957297aafbba839e51a478d735e"
 )
 
 let semiconductorLayoutDependency: Package.Dependency = .package(
     url: "https://github.com/1amageek/semiconductor-layout.git",
-    revision: "7d2313be8b3a4cb69acbf0722751664e4e8eeea4"
+    revision: "e26374997d52a1693312b2c068be17f488df84dd"
 )
 
 let package = Package(

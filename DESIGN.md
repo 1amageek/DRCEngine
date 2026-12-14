@@ -105,12 +105,12 @@ report digest/byte count and observation agreement remain required.
 and signed/failed-corpus CLI regressions own version, locator, tamper and signature
 success/refusal evidence. This is development evidence, not process qualification.
 
-## Dependency revision compatibility
+## Historical Dependency Revision Compatibility
 
 Layout `dff91543bde691909418d87a784ca2412323048b` adopts Mask
 `83c926044838fe12f579bc9d2526a8e55899fa60` and its separate strict DEF source
 intake. This package retains its existing DRCNative implementation and LayoutIO
-composition; the lower [Layout compatibility contract](../semiconductor-layout/DESIGN.md#dependency-revision-compatibility)
+composition; the lower [Layout compatibility contract](../semiconductor-layout/DESIGN.md#historical-dependency-revision-compatibility)
 owns that adoption. Native DRC regression with the exact normal dependency graph
 verifies consumption, without granting routed PEX admission or changing rules,
 geometry, process or qualification scope.
@@ -143,3 +143,86 @@ missing count, since one requirement can concern several families.
 The CLI applies the check before publication. Schema, policy, provenance,
 time limits and ownership are unchanged. This linear consistency check
 neither authenticates an audit nor replaces independent source replay.
+
+## Source Distribution Boundary
+
+The root MIT license applies to this package's owned source and documentation,
+with explicit owner authorization. Third-party source, dependency licenses,
+external tools, model/PDK inputs and their original notices retain their own
+terms; this grant does not relicense those materials. Existing source and
+resource bytes and any third-party headers remain intact.
+
+This isolated source selection does not establish dependency availability,
+execution qualification or process/signoff readiness. Dependency revision
+alignment and the consuming public-graph verification are separate gates.
+
+## Public Prerequisite Dependency Floor
+
+Historical baseline at 00467d1. The current graph is defined below.
+
+This source selection preserves all production, test, fixture and resource bytes
+and modes at `fc33b9d175c7c39966d88ede6861c195168fca87`. Only exact public
+dependency pins, generated lock, distribution documentation and the authorized
+owned-code MIT license differ from the selected source. Original third-party
+headers, resources and dependency licenses retain their authority.
+
+| Dependency | Public exact revision |
+|---|---|
+| CircuiteFoundation | exact `26.1021.1` (`7b5ab9cfcd89eccd04e98fb8355bd8ed4d5596c3`) |
+| SignoffToolSupport | `e15ea6cd60ca1957297aafbba839e51a478d735e` |
+| semiconductor-layout | `3dc3e731cdf7135ee6285a36c16e7caafd6cd9bf` |
+
+### Historical Stable Dependency Alignment (26.1021.0)
+
+The prior stable successor started from the sole public parent
+`05724746320b56c41fc40c1bfe3366015ad54d65`. It preserves all implementation,
+test, resource, license and file-mode bytes. The Foundation stable release is
+selected above together with the published matching Layout successor. Canonical
+resolution must establish this exact public graph before focused qualification.
+The tracked lock is regenerated from that graph, rather than edited by hand.
+Existing finite numerical
+evidence retains its original scope; it does not prove the new graph compiles.
+
+Fresh canonical HTTPS resolution must use clean source-control checkouts without
+local paths, mirrors or edited overrides. The generated lock records the actual
+transitive public mask, Crypto and ASN1 revisions. This adoption changes no
+numerical law, typed admission, result model, quota or cancellation contract.
+
+The finite native prerequisite profile compiles/links the original DRCNative test
+product and executes only the 13 original `SourceAntennaTests`. They exercise
+exact integer rectangle union/area/perimeter, fabrication-prefix connectivity,
+terminal identity, scalar/PWL laws, no-gate witnesses, overflow/underflow and
+cumulative budget/cancellation refusal. The owning numerical contract remains
+[SourceAntenna](Sources/DRCNative/SourceAntenna/DESIGN.md); callers still prove
+source completeness and physical input projection. No foundry signoff, external
+oracle correlation, full DRC/CLI lifecycle, Metal/editor or whole-package
+production qualification follows from this finite prerequisite evidence.
+
+## Foundation 26.1021.1 Metadata Successor
+
+This successor starts from public parent
+`09419c209f05c1a495a835ee309cd1f10f40b3c5`. It preserves all 226 nonmetadata
+tracked entries, including production, tests, resources, licenses and modes.
+Only this design, README, the existing Foundation/Layout dependency literals and
+the generated lock change. SignoffToolSupport remains unchanged. No dependency,
+numerical law, API, schema, quota or cancellation behavior is added.
+
+Fresh canonical HTTPS resolution establishes the six-dependency graph using the
+public revisions in the historical floor table, without path dependencies, mirrors
+or edited checkouts. The generated lock is evidence of that resolved graph.
+The prior 13 SourceAntenna test declarations retain their original Foundation
+26.1021.0 graph and finite scope; this metadata qualification runs no build or
+runtime test and does not relabel that evidence as a new-graph execution.
+The final Physical consumer owns composed behavioral qualification on its new
+public graph. Publication requires source/mode preservation, canonical graph
+verification and review of the four metadata paths before a normal main push.
+
+## Native verification dependency graph
+
+This integration retains the upstream Foundation and SignoffToolSupport pins.
+The manifest selects semiconductor-layout `e26374997d52a1693312b2c068be17f488df84dd`
+for the cell-local morphology, angle and physical cut contracts used by
+[DRCNative](Sources/DRCNative/DESIGN.md). Package.resolved binds all six
+source checkouts. Verify the [current contracts](SPEC.md) on this graph,
+including the native and Magic decisions and retained input digests.
+Independent rule comparisons cover only the named cases and deck.
