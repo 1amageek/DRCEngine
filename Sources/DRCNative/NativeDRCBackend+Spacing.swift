@@ -38,7 +38,6 @@ extension NativeDRCBackend {
                     unit: unit,
                     region: first.region.enclosing(second.region),
                     relatedShapeIDs: [first.id, second.id],
-                    suggestedFix: "Move the shapes apart to at least \(rule.value) \(unit) spacing.",
                     rawLine: "MIN_SPACING layer=\(first.layer) netScope=\(spacingNetScope(for: rule).rawValue)\(spacingGeometryRawLineSuffix(for: rule)) ids=\(first.id),\(second.id)"
                 ))
             }
@@ -83,7 +82,6 @@ extension NativeDRCBackend {
                     unit: unit,
                     region: first.region.enclosing(second.region),
                     relatedShapeIDs: [first.id, second.id],
-                    suggestedFix: "Move the \(first.layer) and \(second.layer) shapes apart to at least \(rule.value) \(unit) spacing.",
                     rawLine: "MIN_SPACING layers=\(rule.layer),\(secondaryLayer) netScope=\(spacingNetScope(for: rule).rawValue)\(spacingGeometryRawLineSuffix(for: rule)) ids=\(first.id),\(second.id)"
                 ))
             }
@@ -129,7 +127,6 @@ extension NativeDRCBackend {
                     region: edge.rectangle.region.enclosing(blocker.region),
                     relatedShapeIDs: [edge.rectangle.id, blocker.id],
                     relatedNetIDs: relatedNetIDs(edge.rectangle.netID, blocker.netID),
-                    suggestedFix: "Move the end-of-line edge away from nearby \(rule.layer) geometry to at least \(rule.value) \(unit).",
                     rawLine: "MIN_EOL_SPACING layer=\(rule.layer) edge=\(edge.rectangle.id):\(edge.name) netScope=\(spacingNetScope(for: rule).rawValue) blocker=\(blocker.id)"
                 ))
             }

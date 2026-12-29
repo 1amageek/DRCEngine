@@ -33,7 +33,6 @@ extension NativeDRCBackend {
                 region: primary.region,
                 relatedShapeIDs: relatedShapeIDs,
                 relatedNetIDs: relatedNetIDs(primary.netID, closestSecondary?.netID),
-                suggestedFix: "Create or resize a \(secondaryLayer) rectangle so its bounds match \(primary.id) within \(rule.value) \(unit).",
                 rawLine: "EXACT_OVERLAP layers=\(rule.layer),\(secondaryLayer) primary=\(primary.id)"
             ))
         }
@@ -105,7 +104,6 @@ extension NativeDRCBackend {
                     region: overlap,
                     relatedShapeIDs: [first.id, second.id],
                     relatedNetIDs: relatedNetIDs(firstNetID, secondNetID),
-                    suggestedFix: "Separate the \(rule.layer) shapes or assign a shared net if the overlap is intentional.",
                     rawLine: "DIFFERENT_NET_OVERLAP layer=\(rule.layer) ids=\(first.id),\(second.id) nets=\(firstNetID),\(secondNetID)"
                 ))
             }
@@ -146,7 +144,6 @@ extension NativeDRCBackend {
                     region: overlap,
                     relatedShapeIDs: [first.id, second.id],
                     relatedNetIDs: relatedNetIDs(first.netID, second.netID),
-                    suggestedFix: "Remove the \(rule.layer)/\(secondaryLayer) overlap or move one shape so the overlap area is at most \(rule.value) \(unit)^2.",
                     rawLine: "FORBIDDEN_OVERLAP layers=\(rule.layer),\(secondaryLayer) ids=\(first.id),\(second.id)"
                 ))
             }

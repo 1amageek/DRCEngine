@@ -1125,33 +1125,3 @@ public struct DRCCapabilityCLIOptions: Sendable, Hashable {
         self.emitJSON = emitJSON
     }
 }
-
-public struct DRCRepairHintsCLIOptions: Sendable, Hashable {
-    public let reportURL: URL
-    public let emitJSON: Bool
-
-    public init(arguments: [String]) throws {
-        var reportURL: URL?
-        var emitJSON = false
-        var index = 0
-        while index < arguments.count {
-            let argument = arguments[index]
-            switch argument {
-            case "--repair-hints-from-report":
-                reportURL = URL(filePath: try Self.value(after: argument, in: arguments, index: &index))
-            case "--json":
-                emitJSON = true
-            default:
-                throw DRCCLIError.unknownArgument(argument)
-            }
-            index += 1
-        }
-        guard let reportURL else { throw DRCCLIError.missingRequired("--repair-hints-from-report") }
-        self.reportURL = reportURL
-        self.emitJSON = emitJSON
-    }
-
-    private static func value(after argument: String, in arguments: [String], index: inout Int) throws -> String {
-        try DRCCLIArgumentCursor.value(after: argument, in: arguments, index: &index)
-    }
-}

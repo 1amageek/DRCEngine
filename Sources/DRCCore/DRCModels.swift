@@ -177,7 +177,6 @@ public struct DRCDiagnostic: Sendable, Hashable, Codable {
     public let relatedViaIDs: [String]
     public let relatedPinIDs: [String]
     public let relatedNetIDs: [String]
-    public let suggestedFix: String?
     public let waiverID: String?
     public let waiverReason: String?
     public let rawLine: String
@@ -197,7 +196,6 @@ public struct DRCDiagnostic: Sendable, Hashable, Codable {
         relatedViaIDs: [String] = [],
         relatedPinIDs: [String] = [],
         relatedNetIDs: [String] = [],
-        suggestedFix: String? = nil,
         waiverID: String? = nil,
         waiverReason: String? = nil,
         rawLine: String
@@ -216,7 +214,6 @@ public struct DRCDiagnostic: Sendable, Hashable, Codable {
         self.relatedViaIDs = relatedViaIDs
         self.relatedPinIDs = relatedPinIDs
         self.relatedNetIDs = relatedNetIDs
-        self.suggestedFix = suggestedFix
         self.waiverID = waiverID
         self.waiverReason = waiverReason
         self.rawLine = rawLine
@@ -242,7 +239,6 @@ public struct DRCDiagnostic: Sendable, Hashable, Codable {
             relatedViaIDs: relatedViaIDs,
             relatedPinIDs: relatedPinIDs,
             relatedNetIDs: relatedNetIDs,
-            suggestedFix: suggestedFix,
             waiverID: waiver.id,
             waiverReason: waiver.reason,
             rawLine: rawLine
@@ -268,7 +264,6 @@ public struct DRCExecutionResult: Sendable, Hashable, Codable {
     public let request: DRCRequest
     public let result: DRCResult
     public let waiverReport: DRCWaiverApplicationReport?
-    public let repairHintGeometry: DRCRepairHintGeometryContext?
     public let reportURL: URL?
     public let artifactManifestURL: URL?
     public let artifactRunID: String?
@@ -278,7 +273,6 @@ public struct DRCExecutionResult: Sendable, Hashable, Codable {
         request: DRCRequest,
         result: DRCResult,
         waiverReport: DRCWaiverApplicationReport? = nil,
-        repairHintGeometry: DRCRepairHintGeometryContext? = nil,
         reportURL: URL? = nil,
         artifactManifestURL: URL? = nil,
         artifactRunID: String? = nil,
@@ -287,7 +281,6 @@ public struct DRCExecutionResult: Sendable, Hashable, Codable {
         self.request = request
         self.result = result
         self.waiverReport = waiverReport
-        self.repairHintGeometry = repairHintGeometry
         self.reportURL = reportURL
         self.artifactManifestURL = artifactManifestURL
         self.artifactRunID = artifactRunID
@@ -298,7 +291,6 @@ public struct DRCExecutionResult: Sendable, Hashable, Codable {
         request: DRCRequest,
         result: DRCResult,
         waiverReport: DRCWaiverApplicationReport? = nil,
-        repairHintGeometry: DRCRepairHintGeometryContext? = nil,
         reportURL: URL? = nil,
         artifactManifestURL: URL? = nil,
         artifactRunID: String? = nil,
@@ -313,7 +305,6 @@ public struct DRCExecutionResult: Sendable, Hashable, Codable {
             request: request,
             result: result,
             waiverReport: waiverReport,
-            repairHintGeometry: repairHintGeometry,
             reportURL: reportURL,
             artifactManifestURL: artifactManifestURL,
             artifactRunID: artifactRunID,
@@ -329,56 +320,6 @@ public struct DRCExecutionResult: Sendable, Hashable, Codable {
                 completedAt: completedAt
             )
         )
-    }
-}
-
-public struct DRCRepairHintGeometryContext: Sendable, Hashable, Codable {
-    public let schemaVersion: Int
-    public let source: String
-    public let topCell: String
-    public let unit: String?
-    public let rectangles: [DRCRepairHintGeometryRectangle]
-
-    public init(
-        schemaVersion: Int = 1,
-        source: String,
-        topCell: String,
-        unit: String? = nil,
-        rectangles: [DRCRepairHintGeometryRectangle]
-    ) {
-        self.schemaVersion = schemaVersion
-        self.source = source
-        self.topCell = topCell
-        self.unit = unit
-        self.rectangles = rectangles
-    }
-}
-
-public struct DRCRepairHintGeometryRectangle: Sendable, Hashable, Codable {
-    public let id: String
-    public let layer: String?
-    public let netID: String?
-    public let xMin: Double
-    public let yMin: Double
-    public let xMax: Double
-    public let yMax: Double
-
-    public init(
-        id: String,
-        layer: String? = nil,
-        netID: String? = nil,
-        xMin: Double,
-        yMin: Double,
-        xMax: Double,
-        yMax: Double
-    ) {
-        self.id = id
-        self.layer = layer
-        self.netID = netID
-        self.xMin = xMin
-        self.yMin = yMin
-        self.xMax = xMax
-        self.yMax = yMax
     }
 }
 

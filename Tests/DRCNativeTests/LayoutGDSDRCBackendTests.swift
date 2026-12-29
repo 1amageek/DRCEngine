@@ -785,7 +785,6 @@ struct LayoutGDSDRCBackendTests {
         ))
 
         #expect(execution.result.passed)
-        #expect(execution.repairHintGeometry?.topCell == "ACTUAL_TOP")
         let log = try String(contentsOf: URL(fileURLWithPath: execution.result.logPath), encoding: .utf8)
         #expect(log.contains("0 violation(s) on ACTUAL_TOP"))
         #expect(!log.contains("REQUESTED_TOP"))
@@ -809,22 +808,12 @@ struct LayoutGDSDRCBackendTests {
         #expect(!execution.result.passed)
         #expect(execution.result.diagnostics.contains { $0.ruleID?.contains("minSpacing") == true })
         #expect(execution.result.diagnostics.contains { $0.kind == "minSpacing" && $0.region != nil })
-        let geometry = try #require(execution.repairHintGeometry)
-        #expect(geometry.source == "standard-layout")
-        #expect(geometry.topCell == "SPACING")
-        #expect(geometry.rectangles.count == 2)
-
-        let hints = DRCRepairHintBuilder().build(result: execution)
-        let translation = try #require(hints.hints.first { $0.operationID == "layout.translate-shape" })
-        let requiredSpacing = try #require(translation.required)
-        let measuredSpacing = try #require(translation.measured)
-        let missingSpacing = requiredSpacing - measuredSpacing
-        #expect(translation.stringParameters["translationReason"] == "minimumSpacing")
-        #expect(translation.stringParameters["translationAxis"] == "vertical")
-        #expect(translation.numericParameters["deltaX"] == 0)
-        #expect(abs((translation.numericParameters["deltaY"] ?? 1) + missingSpacing) < 0.000001)
-        #expect(abs((translation.numericParameters["translationDistance"] ?? -1) - missingSpacing) < 0.000001)
-        #expect(translation.verificationGates.contains("native-lvs"))
+        let spacing = try #require(execution.result.diagnostics.first { $0.kind == "minSpacing" })
+        #expect(abs((spacing.measured ?? 0) - 0.1) < 0.000001)
+        #expect(abs((spacing.required ?? 0) - 0.23) < 0.000001)
+        let region = try #require(spacing.region)
+        #expect(abs(region.y - 0.3) < 0.000001)
+        #expect(abs(region.height - 0.1) < 0.000001)
     }
 
     @Test func exactOverlapFaultFailsThroughStandardInputBackend() async throws {

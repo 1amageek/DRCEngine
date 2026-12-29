@@ -37,7 +37,6 @@ extension NativeDRCBackend {
                 unit: "ratio",
                 region: window,
                 relatedShapeIDs: relatedShapeIDs,
-                suggestedFix: "Reduce \(rule.layer) coverage in the density window below \(rule.value).",
                 rawLine: "MAX_DENSITY layer=\(rule.layer) window=\(window.x),\(window.y),\(window.width),\(window.height)"
             )
         }
@@ -78,7 +77,6 @@ extension NativeDRCBackend {
                 unit: "ratio",
                 region: window,
                 relatedShapeIDs: relatedShapeIDs,
-                suggestedFix: "Increase \(rule.layer) coverage in the density window to at least \(rule.value).",
                 rawLine: "MIN_DENSITY layer=\(rule.layer) window=\(window.x),\(window.y),\(window.width),\(window.height)"
             )
         }
@@ -169,7 +167,6 @@ extension NativeDRCBackend {
                 unit: unit,
                 region: DRCRegion(x: ordered.left.xMax, y: interval.lower, width: gap, height: interval.length),
                 relatedShapeIDs: [ordered.left.id, ordered.right.id] + bridgeShapeIDs,
-                suggestedFix: "Widen the internal notch on \(rule.layer) to at least \(rule.value) \(unit) or fill it.",
                 rawLine: "MIN_NOTCH layer=\(rule.layer) ids=\(ordered.left.id),\(ordered.right.id)"
             )
         }
@@ -228,7 +225,6 @@ extension NativeDRCBackend {
                 unit: unit,
                 region: DRCRegion(x: interval.lower, y: ordered.bottom.yMax, width: interval.length, height: gap),
                 relatedShapeIDs: [ordered.bottom.id, ordered.top.id] + bridgeShapeIDs,
-                suggestedFix: "Widen the internal notch on \(rule.layer) to at least \(rule.value) \(unit) or fill it.",
                 rawLine: "MIN_NOTCH layer=\(rule.layer) ids=\(ordered.bottom.id),\(ordered.top.id)"
             )
         }
@@ -396,7 +392,6 @@ extension NativeDRCBackend {
                     unit: "\(unit)^2",
                     region: region,
                     relatedShapeIDs: relatedShapeIDs,
-                    suggestedFix: "Open the enclosed area or enlarge it to at least \(rule.value) \(unit)^2.",
                     rawLine: "MIN_ENCLOSED_AREA layer=\(rule.layer) region=\(region.x),\(region.y),\(region.width),\(region.height)"
                 ))
             }

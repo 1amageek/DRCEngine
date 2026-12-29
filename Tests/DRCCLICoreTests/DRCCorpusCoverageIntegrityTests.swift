@@ -8,7 +8,7 @@ struct DRCCorpusCoverageIntegrityTests {
 
     private func issues(
         _ status: DRCCorpusCoverageAuditStatus, required: Int = 1, satisfied: Int = 1, missing: Int = 0,
-        familyMissing: Int? = nil, includeAction: Bool = false
+        familyMissing: Int? = nil
     ) throws -> [String] {
         let familyCount = familyMissing ?? missing
         let audit = Audit(
@@ -30,9 +30,8 @@ struct DRCCorpusCoverageIntegrityTests {
             )],
             missingRequirements: missing == 1 ? [.init(
                 requirementID: "width", title: "Width", missingCoverageTags: [],
-                observedCaseCount: 1, requiredCaseCount: 2, reason: "Insufficient observations", suggestedActions: []
-            )] : [],
-            suggestedActions: includeAction ? [.init(actionID: "inspect", requirementID: "width", reason: "Check")] : []
+                observedCaseCount: 1, requiredCaseCount: 2, reason: "Insufficient observations"
+            )] : []
         )
         let bytes = try JSONEncoder().encode(audit)
         let saved = try JSONDecoder().decode(Audit.self, from: bytes)
@@ -41,12 +40,10 @@ struct DRCCorpusCoverageIntegrityTests {
 
     @Test func verdictTracksMissingRequirementsEvenAfterPassingAssessment() throws {
         #expect(try issues(.satisfied).isEmpty)
-        #expect(try issues(.incomplete, satisfied: 0, missing: 1, includeAction: true).isEmpty)
+        #expect(try issues(.incomplete, satisfied: 0, missing: 1).isEmpty)
         let code = "drc_corpus_coverage_audit_status_mismatch"
         #expect(try issues(.incomplete) == [code])
         #expect(try issues(.satisfied, satisfied: 0, missing: 1) == [code])
-        let dangling = try issues(.satisfied, includeAction: true)
-        #expect(dangling == ["drc_corpus_coverage_audit_dangling_suggested_action_requirement"])
         let mismatch = try issues(.satisfied, familyMissing: 1)
         #expect(mismatch == ["drc_corpus_coverage_audit_count_exceeds_total"])
     }

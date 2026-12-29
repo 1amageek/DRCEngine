@@ -57,7 +57,7 @@ struct DRCIndependentOracleAuditTests {
         #expect(decoded.requireIndependentOracle)
     }
 
-    @Test func defaultFoundryPolicyRejectsRetainedSelfOracle() {
+    @Test func defaultFoundryPolicyRejectsRetainedSelfOracle() throws {
         let summary = DRCDiagnosticSummary(infoCount: 0, warningCount: 0, errorCount: 0)
         let result = DRCCorpusCaseResult(
             caseID: "self-oracle",
@@ -107,8 +107,8 @@ struct DRCIndependentOracleAuditTests {
         )
 
         #expect(audit.status == .incomplete)
-        #expect(audit.missingRequirements.contains { $0.requirementID == "independent-oracle" })
-        #expect(audit.suggestedActions.contains { $0.actionID == "replace_self_oracle_with_independent_reference" })
+        let missing = try #require(audit.missingRequirements.first { $0.requirementID == "independent-oracle" })
+        #expect(missing.reason.contains("same backend implementation family"))
     }
 
     @Test func retainedBackendIdentityOverridesAmbiguousBackendIDs() {

@@ -1,4 +1,71 @@
-# Generated DRC input accuracy
+# DRCEngine requirements
+
+## Tool and agent responsibility
+
+DRCEngine checks a layout against rules and records what it observed. Its caller,
+an agent or a person, chooses the layout, rules, waivers, corpus, coverage policy,
+changes, retries and acceptance. DRCEngine must remain fully useful to a developer
+when no agent exists.
+
+| Subject | Caller decides | DRCEngine returns |
+|---|---|---|
+| Rule check | Layout, top cell, technology, rules and backend | Violations and a verdict for exactly those inputs, or a typed failure |
+| Waiver | Which violations are waived, and why | Deterministic matches against the supplied waiver file, and unused waivers |
+| Corpus | Cases, criteria, oracle and coverage policy | Observations, unmet criteria and missing coverage tags or cases |
+| Failure | Hypothesis, next change and whether to run again | Observed facts and the conditions that applied |
+
+### Failure facts
+
+A violation reports the rule, kind, layer, region, measured and required values,
+related shapes and nets, and waiver state that the check established. Omit a value
+that is unknown. No output may propose a geometry, connectivity, rule, density or
+waiver change, an edit direction, a repair candidate, a priority or a next step.
+The difference between the required and measured values is the caller's to compute.
+
+An unmet corpus criterion, a missing coverage requirement and an oracle
+disagreement report what was observed and required. None of them names a case to add
+or a run to repeat. An evidence packet carries evidence, readiness, confidence in
+that evidence and open diagnostics. It carries no decision hint.
+
+`suggestedActions` is limited to correcting supplied input that violates its
+contract. A waiver file issue and a corpus report case ID or artifact path that
+cannot be trusted each name exactly one correction. Every other diagnostic leaves
+it empty. The run report, run summary, coverage audit and coverage policy have no
+such field.
+
+### Operation catalog
+
+The catalog lists only operations with a public DRCEngine entry point. Waivers are
+applied inside a run, so waiver review is not an operation. The catalog claims no
+artifact or effect that its entry point does not produce.
+
+### Removed commands
+
+`--repair-hints-from-report` is removed without an alias and fails as an unknown
+argument.
+
+### Schema versions
+
+| Format | Version | Change |
+|---|---:|---|
+| Run summary report | 2 | `suggestedFixes` removed |
+| Evidence packet | 2 | `decisionHints` and readiness `suggestedActions` removed |
+| Corpus coverage audit | 2 | `suggestedActions` removed from the audit and each missing requirement |
+| Corpus coverage policy | 3 | `suggestedActions` removed from each requirement |
+
+The run report carries no schema version. Its diagnostics no longer contain
+`suggestedFix`, and its result no longer contains `repairHintGeometry`.
+
+### Acceptance
+
+| Owner | Verification |
+|---|---|
+| Native rules and standard layouts | `NativeDRCBasicRuleTests`, `NativeDRCOverlapRuleTests`, `NativeDRCBackendTests` and `LayoutGDSDRCBackendTests` check the measured, required and region facts of each violation |
+| CLI | `DRCToolBoundaryTests` runs real violations through the run, summary, evidence and audit commands and finds none of the removed keys. The removed option fails. |
+| Input contract | `DRCToolBoundaryTests` and `DefaultDRCEngineTests` require one named correction for each defective waiver |
+| Catalog | `DRCToolBoundaryTests` compares the exact operation identifiers |
+
+## Generated DRC input accuracy
 
 The built-in Sky130 Metal1 correlation profile must represent every active
 distance, half-width and area on its exported coordinate lattice. Preserve
@@ -172,8 +239,8 @@ the age limit through checkedAt. The decision must be independent of input
 order, zone offset and fractional-second spelling. The reported generation
 time and age must refer to the same source. Preserve fractional check times
 so the recorded age can be reproduced at Date precision. Missing, malformed, future and
-stale times fail closed. The Swift API and the CLI must agree. Policy and
-audit schema versions, evidence checks and case requirements remain intact.
+stale times fail closed. The Swift API and the CLI must agree. Audit
+evidence checks and case requirements remain intact.
 
 | Boundary | Verification |
 |---|---|
@@ -187,8 +254,7 @@ The native JSON backend must measure physical openings among the existing
 eligible cut rectangles per conductor pair. Overlap and shared edges of
 positive length connect transitively. Corner-only contact and gaps keep
 openings distinct. Preserve every contributing ID in input order. Compare
-the threshold, report the measurement and derive the repair deficit using
-the same count. Verify duplicates, edge and corner contacts, transitive
+the threshold and report the measurement using the same count. Verify duplicates, edge and corner contacts, transitive
 bridges, a one-ULP gap and unrelated nets. Standard masks delegate the
 corresponding rule to LayoutVerify. Replay both CLI formats with identical,
 overlapping, edge-adjacent and separated cuts.
@@ -221,13 +287,12 @@ and these rectangular samples. It grants no cut-count or process qualification.
 
 A saved audit must report satisfied exactly when its missing-requirement
 list is empty. A passing corpus assessment alone cannot satisfy the audit.
-Every suggested action must name a missing requirement, even after all
-requirements have been met. The global and each family count partition
+The global and each family count partition
 the corresponding requirements into satisfied and missing. Each family
 may account for at most the global missing count. Families can overlap.
 
 The public integrity checker reports typed issues for contradictory
-records, including arbitrary decoded Int counts. Preserve the schema and
+records, including arbitrary decoded Int counts. Preserve the
 existing excess-count codes. Verify both statuses, short and excess totals,
-integer limits, dangling actions, the retained Magic results and the CLI
+integer limits, the retained Magic results and the CLI
 writer with DRCCorpusCoverageIntegrityTests and DRCCLIOptionsTests.

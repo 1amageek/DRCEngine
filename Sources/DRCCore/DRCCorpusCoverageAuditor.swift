@@ -41,8 +41,7 @@ public struct DRCCorpusCoverageAuditor: Sendable {
                 missingCoverageTags: [],
                 observedCaseCount: 0,
                 requiredCaseCount: 1,
-                reason: error.message,
-                suggestedActions: ["fix_drc_corpus_coverage_policy"]
+                reason: error.message
             )
         })
         let freshness = reportFreshness(
@@ -61,8 +60,7 @@ public struct DRCCorpusCoverageAuditor: Sendable {
                 missingCoverageTags: [],
                 observedCaseCount: report.matchedCaseCount,
                 requiredCaseCount: report.caseCount,
-                reason: "The corpus assessment did not meet its criteria.",
-                suggestedActions: ["inspect_drc_corpus_failures", "fix_or_mark_blocked_drc_oracle_cases"]
+                reason: "The corpus assessment did not meet its criteria."
             ))
         }
         if policy.requireIndependentOracle {
@@ -97,10 +95,7 @@ public struct DRCCorpusCoverageAuditor: Sendable {
                     requiredCaseCount: report.caseCount,
                     reason: missingOracleCaseCount > 0
                         ? "Independent-oracle assessment requires an oracle comparison for every corpus case."
-                        : "One or more oracle comparisons use the same backend implementation family or lack verifiable backend identity.",
-                    suggestedActions: missingOracleCaseCount > 0
-                        ? ["run_drc_corpus_with_independent_reference", "inspect_drc_oracle_readiness"]
-                        : ["replace_self_oracle_with_independent_reference", "inspect_drc_backend_identity"]
+                        : "One or more oracle comparisons use the same backend implementation family or lack verifiable backend identity."
                 ))
             }
         }
@@ -111,8 +106,7 @@ public struct DRCCorpusCoverageAuditor: Sendable {
                 missingCoverageTags: [],
                 observedCaseCount: 0,
                 requiredCaseCount: max(1, report.caseCount),
-                reason: "No oracle comparison cases are present.",
-                suggestedActions: ["run_drc_corpus_with_magic_oracle"]
+                reason: "No oracle comparison cases are present."
             ))
         } else if policy.requireOracleAgreement,
                   report.summary.oracleAgreementPassedCaseCount < report.summary.oracleCaseCount {
@@ -122,8 +116,7 @@ public struct DRCCorpusCoverageAuditor: Sendable {
                 missingCoverageTags: [],
                 observedCaseCount: report.summary.oracleAgreementPassedCaseCount,
                 requiredCaseCount: report.summary.oracleCaseCount,
-                reason: "One or more oracle comparison cases disagree or are blocked.",
-                suggestedActions: ["inspect_drc_oracle_comparison", "classify_drc_oracle_disagreement"]
+                reason: "One or more oracle comparison cases disagree or are blocked."
             ))
         }
         if policy.requireOracleReadiness, report.summary.oracleReadinessBlockedCaseCount > 0 {
@@ -136,8 +129,7 @@ public struct DRCCorpusCoverageAuditor: Sendable {
                     report.summary.oracleCaseCount - report.summary.oracleReadinessBlockedCaseCount
                 ),
                 requiredCaseCount: report.summary.oracleCaseCount,
-                reason: "One or more oracle cases are blocked before benchmark comparison.",
-                suggestedActions: ["inspect_drc_oracle_readiness", "fix_drc_magic_input_technology_mapping"]
+                reason: "One or more oracle cases are blocked before benchmark comparison."
             ))
         }
         if policy.requireDurationBudget, report.summary.durationBudgetPassedCaseCount < report.caseCount {
@@ -147,8 +139,7 @@ public struct DRCCorpusCoverageAuditor: Sendable {
                 missingCoverageTags: [],
                 observedCaseCount: report.summary.durationBudgetPassedCaseCount,
                 requiredCaseCount: report.caseCount,
-                reason: "One or more corpus cases exceeded their duration budget.",
-                suggestedActions: ["inspect_drc_duration_budget", "split_or_optimize_slow_drc_cases"]
+                reason: "One or more corpus cases exceeded their duration budget."
             ))
         }
         if report.caseCount < policy.minimumCaseCount {
@@ -158,21 +149,11 @@ public struct DRCCorpusCoverageAuditor: Sendable {
                 missingCoverageTags: [],
                 observedCaseCount: report.caseCount,
                 requiredCaseCount: policy.minimumCaseCount,
-                reason: "The corpus has fewer cases than the policy requires.",
-                suggestedActions: ["add_drc_oracle_corpus_cases"]
+                reason: "The corpus has fewer cases than the policy requires."
             ))
         }
 
         let missingRequirementIDs = Set(missingRequirements.map(\.requirementID))
-        let suggestedActions = missingRequirements.flatMap { requirement in
-            requirement.suggestedActions.map { action in
-                DRCCorpusCoverageAudit.SuggestedAction(
-                    actionID: action,
-                    requirementID: requirement.requirementID,
-                    reason: requirement.reason
-                )
-            }
-        }
         let status: DRCCorpusCoverageAuditStatus = missingRequirements.isEmpty ? .satisfied : .incomplete
         let coveredRequiredTags = requiredTags.intersection(observedTags)
         let coverageFamilies = coverageFamilySummaries(
@@ -224,8 +205,7 @@ public struct DRCCorpusCoverageAuditor: Sendable {
             ),
             observedCoverageTags: observedTags.sorted(),
             coverageFamilies: coverageFamilies,
-            missingRequirements: missingRequirements,
-            suggestedActions: uniqueSuggestedActions(suggestedActions)
+            missingRequirements: missingRequirements
         )
     }
 
@@ -252,8 +232,7 @@ public struct DRCCorpusCoverageAuditor: Sendable {
                 requiredCaseCount: requirement.minimumCaseCount,
                 reason: missingTags.isEmpty
                     ? "The required coverage tags exist, but too few cases contain them together."
-                    : "Required coverage tags are missing from the corpus report.",
-                suggestedActions: requirement.suggestedActions
+                    : "Required coverage tags are missing from the corpus report."
             )
         }
     }
@@ -306,20 +285,6 @@ public struct DRCCorpusCoverageAuditor: Sendable {
             return parts.prefix(2).joined(separator: ".")
         }
         return firstPart
-    }
-
-    private func uniqueSuggestedActions(
-        _ actions: [DRCCorpusCoverageAudit.SuggestedAction]
-    ) -> [DRCCorpusCoverageAudit.SuggestedAction] {
-        var seen: Set<String> = []
-        var result: [DRCCorpusCoverageAudit.SuggestedAction] = []
-        for action in actions.sorted(by: { $0.actionID < $1.actionID }) {
-            let key = "\(action.actionID):\(action.requirementID)"
-            guard !seen.contains(key) else { continue }
-            seen.insert(key)
-            result.append(action)
-        }
-        return result
     }
 
     private func defaultAuditID(reportPath: String?, policyID: String) -> String {
@@ -415,8 +380,7 @@ public struct DRCCorpusCoverageAuditor: Sendable {
             missingCoverageTags: [],
             observedCaseCount: observedAgeSeconds.map(diagnosticSeconds) ?? 0,
             requiredCaseCount: diagnosticSeconds(requiredAgeSeconds),
-            reason: reason,
-            suggestedActions: ["rerun_drc_corpus_and_retain_report"]
+            reason: reason
         )
     }
 

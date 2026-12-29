@@ -1,7 +1,7 @@
 import Foundation
 
 public struct DRCEvidencePacket: Sendable, Hashable, Codable {
-    public static let currentSchemaVersion = 1
+    public static let currentSchemaVersion = 2
 
     public let schemaVersion: Int
     public let packetID: String
@@ -15,7 +15,6 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
     public let metrics: [DRCEvidenceMetric]
     public let diagnostics: [DRCEvidenceDiagnostic]
     public let confidence: DRCEvidenceConfidence
-    public let decisionHints: [DRCEvidenceDecisionHint]
     public let coverageTags: [String]
     public let relatedEvidenceIDs: [String]
 
@@ -32,7 +31,6 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
         metrics: [DRCEvidenceMetric] = [],
         diagnostics: [DRCEvidenceDiagnostic] = [],
         confidence: DRCEvidenceConfidence,
-        decisionHints: [DRCEvidenceDecisionHint] = [],
         coverageTags: [String] = [],
         relatedEvidenceIDs: [String] = []
     ) {
@@ -48,7 +46,6 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
         self.metrics = metrics
         self.diagnostics = diagnostics
         self.confidence = confidence
-        self.decisionHints = decisionHints
         self.coverageTags = Array(Set(coverageTags.filter { !$0.isEmpty })).sorted()
         self.relatedEvidenceIDs = Array(Set(relatedEvidenceIDs.filter { !$0.isEmpty })).sorted()
     }
@@ -59,7 +56,6 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
         appendArtifactIssues(&issues)
         appendMetricIssues(&issues)
         appendDiagnosticIssues(&issues)
-        appendDecisionHintIssues(&issues)
         appendConfidenceIssues(&issues)
         return issues
     }
@@ -69,8 +65,7 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
             issues.append(.issue(
                 code: "drc_evidence_schema_version_unsupported",
                 fieldPath: "schemaVersion",
-                message: "DRC evidence packet schemaVersion \(schemaVersion) is not supported.",
-                suggestedActions: ["regenerate_drc_evidence_packet"]
+                message: "DRC evidence packet schemaVersion \(schemaVersion) is not supported."
             ))
         }
         appendNonEmptyIssue(&issues, value: packetID, fieldPath: "packetID")
@@ -94,8 +89,7 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
                     issues.append(.issue(
                         code: "drc_evidence_duplicate_artifact_id",
                         fieldPath: "\(prefix).artifactID",
-                        message: "DRC evidence artifact ID \(ref.artifactID) is duplicated.",
-                        suggestedActions: ["regenerate_drc_evidence_packet", "inspect_drc_evidence_artifact_ids"]
+                        message: "DRC evidence artifact ID \(ref.artifactID) is duplicated."
                     ))
                 }
                 appendPathIssues(&issues, path: ref.path, fieldPath: "\(prefix).path")
@@ -103,8 +97,7 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
                     issues.append(.issue(
                         code: "drc_evidence_invalid_sha256",
                         fieldPath: "\(prefix).sha256",
-                        message: "DRC evidence artifact \(ref.artifactID) has an invalid SHA-256 digest.",
-                        suggestedActions: ["recompute_drc_evidence_artifact_hash", "regenerate_drc_evidence_packet"]
+                        message: "DRC evidence artifact \(ref.artifactID) has an invalid SHA-256 digest."
                     ))
                 }
             }
@@ -141,24 +134,21 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
                 issues.append(.issue(
                     code: "drc_evidence_duplicate_metric_id",
                     fieldPath: "\(prefix).metricID",
-                    message: "DRC evidence metric ID \(metric.metricID) is duplicated.",
-                    suggestedActions: ["regenerate_drc_evidence_packet", "inspect_drc_evidence_metric_ids"]
+                    message: "DRC evidence metric ID \(metric.metricID) is duplicated."
                 ))
             }
             if let value = metric.value, !value.isFinite {
                 issues.append(.issue(
                     code: "drc_evidence_non_finite_metric_value",
                     fieldPath: "\(prefix).value",
-                    message: "DRC evidence metric \(metric.metricID) has a non-finite value.",
-                    suggestedActions: ["inspect_drc_corpus_metrics", "regenerate_drc_evidence_packet"]
+                    message: "DRC evidence metric \(metric.metricID) has a non-finite value."
                 ))
             }
             if let count = metric.count, count < 0 {
                 issues.append(.issue(
                     code: "drc_evidence_negative_metric_count",
                     fieldPath: "\(prefix).count",
-                    message: "DRC evidence metric \(metric.metricID) has a negative count.",
-                    suggestedActions: ["inspect_drc_corpus_metrics", "regenerate_drc_evidence_packet"]
+                    message: "DRC evidence metric \(metric.metricID) has a negative count."
                 ))
             }
         }
@@ -175,50 +165,21 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
                 issues.append(.issue(
                     code: "drc_evidence_duplicate_diagnostic_id",
                     fieldPath: "\(prefix).diagnosticID",
-                    message: "DRC evidence diagnostic ID \(diagnostic.diagnosticID) is duplicated.",
-                    suggestedActions: ["regenerate_drc_evidence_packet", "inspect_drc_evidence_diagnostic_ids"]
+                    message: "DRC evidence diagnostic ID \(diagnostic.diagnosticID) is duplicated."
                 ))
             }
             if let observedValue = diagnostic.observedValue, !observedValue.isFinite {
                 issues.append(.issue(
                     code: "drc_evidence_non_finite_observed_value",
                     fieldPath: "\(prefix).observedValue",
-                    message: "DRC evidence diagnostic \(diagnostic.diagnosticID) has a non-finite observed value.",
-                    suggestedActions: ["inspect_drc_diagnostic_values", "regenerate_drc_evidence_packet"]
+                    message: "DRC evidence diagnostic \(diagnostic.diagnosticID) has a non-finite observed value."
                 ))
             }
             if let requiredValue = diagnostic.requiredValue, !requiredValue.isFinite {
                 issues.append(.issue(
                     code: "drc_evidence_non_finite_required_value",
                     fieldPath: "\(prefix).requiredValue",
-                    message: "DRC evidence diagnostic \(diagnostic.diagnosticID) has a non-finite required value.",
-                    suggestedActions: ["inspect_drc_diagnostic_values", "regenerate_drc_evidence_packet"]
-                ))
-            }
-        }
-    }
-
-    private func appendDecisionHintIssues(_ issues: inout [DRCEvidenceIntegrityIssue]) {
-        var seenHintIDs: Set<String> = []
-        let knownDiagnosticIDs = Set(diagnostics.map(\.diagnosticID).filter { !$0.isEmpty })
-        for (index, hint) in decisionHints.enumerated() {
-            let prefix = "decisionHints[\(index)]"
-            appendNonEmptyIssue(&issues, value: hint.hintID, fieldPath: "\(prefix).hintID")
-            appendNonEmptyIssue(&issues, value: hint.summary, fieldPath: "\(prefix).summary")
-            if !hint.hintID.isEmpty, !seenHintIDs.insert(hint.hintID).inserted {
-                issues.append(.issue(
-                    code: "drc_evidence_duplicate_decision_hint_id",
-                    fieldPath: "\(prefix).hintID",
-                    message: "DRC evidence decision hint ID \(hint.hintID) is duplicated.",
-                    suggestedActions: ["regenerate_drc_evidence_packet", "inspect_drc_evidence_decision_hint_ids"]
-                ))
-            }
-            for diagnosticID in hint.diagnosticIDs where !knownDiagnosticIDs.contains(diagnosticID) {
-                issues.append(.issue(
-                    code: "drc_evidence_dangling_diagnostic_reference",
-                    fieldPath: "\(prefix).diagnosticIDs",
-                    message: "DRC evidence decision hint \(hint.hintID) references unknown diagnostic ID \(diagnosticID).",
-                    suggestedActions: ["inspect_drc_evidence_decision_hints", "regenerate_drc_evidence_packet"]
+                    message: "DRC evidence diagnostic \(diagnostic.diagnosticID) has a non-finite required value."
                 ))
             }
         }
@@ -230,16 +191,14 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
             issues.append(.issue(
                 code: "drc_evidence_negative_confidence_evidence_count",
                 fieldPath: "confidence.evidenceCount",
-                message: "DRC evidence confidence evidenceCount cannot be negative.",
-                suggestedActions: ["inspect_drc_evidence_confidence", "regenerate_drc_evidence_packet"]
+                message: "DRC evidence confidence evidenceCount cannot be negative."
             ))
         }
         if confidence.limitationCount < 0 {
             issues.append(.issue(
                 code: "drc_evidence_negative_confidence_limitation_count",
                 fieldPath: "confidence.limitationCount",
-                message: "DRC evidence confidence limitationCount cannot be negative.",
-                suggestedActions: ["inspect_drc_evidence_confidence", "regenerate_drc_evidence_packet"]
+                message: "DRC evidence confidence limitationCount cannot be negative."
             ))
         }
     }
@@ -253,8 +212,7 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
             issues.append(.issue(
                 code: "drc_evidence_required_field_empty",
                 fieldPath: fieldPath,
-                message: "DRC evidence field \(fieldPath) must not be empty.",
-                suggestedActions: ["regenerate_drc_evidence_packet", "inspect_drc_evidence_required_fields"]
+                message: "DRC evidence field \(fieldPath) must not be empty."
             ))
         }
     }
@@ -271,24 +229,21 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
             issues.append(.issue(
                 code: "drc_evidence_artifact_path_has_whitespace",
                 fieldPath: fieldPath,
-                message: "DRC evidence artifact path \(path) contains leading or trailing whitespace.",
-                suggestedActions: ["normalize_drc_evidence_artifact_path", "regenerate_drc_evidence_packet"]
+                message: "DRC evidence artifact path \(path) contains leading or trailing whitespace."
             ))
         }
         if path.contains("://") {
             issues.append(.issue(
                 code: "drc_evidence_artifact_path_has_url_scheme",
                 fieldPath: fieldPath,
-                message: "DRC evidence artifact path \(path) contains a URL scheme.",
-                suggestedActions: ["use_local_drc_evidence_artifact_path", "regenerate_drc_evidence_packet"]
+                message: "DRC evidence artifact path \(path) contains a URL scheme."
             ))
         }
         if path.hasPrefix("~") {
             issues.append(.issue(
                 code: "drc_evidence_artifact_path_has_home_shortcut",
                 fieldPath: fieldPath,
-                message: "DRC evidence artifact path \(path) starts with a home-directory shortcut.",
-                suggestedActions: ["expand_drc_evidence_artifact_path", "regenerate_drc_evidence_packet"]
+                message: "DRC evidence artifact path \(path) starts with a home-directory shortcut."
             ))
         }
         let components = path.split(separator: "/", omittingEmptySubsequences: false)
@@ -296,8 +251,7 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
             issues.append(.issue(
                 code: "drc_evidence_artifact_path_has_relative_component",
                 fieldPath: fieldPath,
-                message: "DRC evidence artifact path \(path) contains current-directory or parent-directory components.",
-                suggestedActions: ["normalize_drc_evidence_artifact_path", "regenerate_drc_evidence_packet"]
+                message: "DRC evidence artifact path \(path) contains current-directory or parent-directory components."
             ))
         }
     }
@@ -313,15 +267,13 @@ public struct DRCEvidencePacket: Sendable, Hashable, Codable {
                 issues.append(.issue(
                     code: "drc_evidence_empty_artifact_reference",
                     fieldPath: fieldPath,
-                    message: "DRC evidence artifact reference in \(fieldPath) must not be empty.",
-                    suggestedActions: ["regenerate_drc_evidence_packet", "inspect_drc_evidence_artifact_references"]
+                    message: "DRC evidence artifact reference in \(fieldPath) must not be empty."
                 ))
             } else if !knownArtifactIDs.contains(artifactID) {
                 issues.append(.issue(
                     code: "drc_evidence_dangling_artifact_reference",
                     fieldPath: fieldPath,
-                    message: "DRC evidence references unknown artifact ID \(artifactID).",
-                    suggestedActions: ["inspect_drc_evidence_artifact_references", "regenerate_drc_evidence_packet"]
+                    message: "DRC evidence references unknown artifact ID \(artifactID)."
                 ))
             }
         }
@@ -337,31 +289,26 @@ public struct DRCEvidenceIntegrityIssue: Sendable, Hashable, Codable {
     public let code: String
     public let fieldPath: String
     public let message: String
-    public let suggestedActions: [String]
 
     public init(
         code: String,
         fieldPath: String,
-        message: String,
-        suggestedActions: [String] = []
+        message: String
     ) {
         self.code = code
         self.fieldPath = fieldPath
         self.message = message
-        self.suggestedActions = suggestedActions
     }
 
     public static func issue(
         code: String,
         fieldPath: String,
-        message: String,
-        suggestedActions: [String]
+        message: String
     ) -> DRCEvidenceIntegrityIssue {
         DRCEvidenceIntegrityIssue(
             code: code,
             fieldPath: fieldPath,
-            message: message,
-            suggestedActions: suggestedActions
+            message: message
         )
     }
 }
@@ -437,20 +384,17 @@ public struct DRCEvidenceReadiness: Sendable, Hashable, Codable {
     public let status: DRCEvidenceReadinessStatus
     public let reason: String
     public let artifactIDs: [String]
-    public let suggestedActions: [String]
 
     public init(
         component: String,
         status: DRCEvidenceReadinessStatus,
         reason: String,
-        artifactIDs: [String] = [],
-        suggestedActions: [String] = []
+        artifactIDs: [String] = []
     ) {
         self.component = component
         self.status = status
         self.reason = reason
         self.artifactIDs = Array(Set(artifactIDs.filter { !$0.isEmpty })).sorted()
-        self.suggestedActions = suggestedActions.filter { !$0.isEmpty }
     }
 }
 
@@ -526,6 +470,7 @@ public struct DRCEvidenceDiagnostic: Sendable, Hashable, Codable {
     public let requiredValue: Double?
     public let unit: String?
     public let artifactIDs: [String]
+    /// Corrections of a corpus report field that violates its input contract. Empty for every other finding.
     public let suggestedActions: [String]
 
     public init(
@@ -581,33 +526,5 @@ public struct DRCEvidenceConfidence: Sendable, Hashable, Codable {
         self.reason = reason
         self.evidenceCount = evidenceCount
         self.limitationCount = limitationCount
-    }
-}
-
-public enum DRCEvidenceDecisionPriority: String, Sendable, Hashable, Codable {
-    case high
-    case medium
-    case low
-}
-
-public struct DRCEvidenceDecisionHint: Sendable, Hashable, Codable {
-    public let hintID: String
-    public let priority: DRCEvidenceDecisionPriority
-    public let summary: String
-    public let diagnosticIDs: [String]
-    public let suggestedActions: [String]
-
-    public init(
-        hintID: String,
-        priority: DRCEvidenceDecisionPriority,
-        summary: String,
-        diagnosticIDs: [String] = [],
-        suggestedActions: [String] = []
-    ) {
-        self.hintID = hintID
-        self.priority = priority
-        self.summary = summary
-        self.diagnosticIDs = Array(Set(diagnosticIDs.filter { !$0.isEmpty })).sorted()
-        self.suggestedActions = suggestedActions.filter { !$0.isEmpty }
     }
 }

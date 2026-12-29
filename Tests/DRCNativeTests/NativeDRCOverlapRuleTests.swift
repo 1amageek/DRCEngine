@@ -63,7 +63,6 @@ struct NativeDRCOverlapRuleTests {
         #expect(diagnostic.relatedShapeIDs == ["active", "nwell"])
         #expect(diagnostic.relatedNetIDs == ["bulk", "source"])
         #expect(diagnostic.rawLine.contains("FORBIDDEN_OVERLAP"))
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func forbiddenOverlapThresholdAllowsBoundedOverlap() async throws {
@@ -214,7 +213,6 @@ struct NativeDRCOverlapRuleTests {
         #expect(diagnostic.relatedShapeIDs == ["sig", "clk"])
         #expect(diagnostic.relatedNetIDs == ["clk", "sig"])
         #expect(diagnostic.rawLine.contains("DIFFERENT_NET_OVERLAP"))
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func differentNetOverlapIgnoresSameNetAndUnassignedShapes() async throws {
@@ -331,7 +329,6 @@ struct NativeDRCOverlapRuleTests {
         #expect(diagnostic.relatedShapeIDs == ["via1", "marker"])
         #expect(diagnostic.relatedNetIDs == ["sig"])
         #expect(diagnostic.rawLine.contains("EXACT_OVERLAP"))
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func exactOverlapPassesWithMatchingSecondaryRectangle() async throws {

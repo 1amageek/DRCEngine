@@ -24,7 +24,6 @@ extension NativeDRCBackend {
                 unit: unit,
                 region: rectangle.region,
                 relatedShapeIDs: [rectangle.id],
-                suggestedFix: "Increase the narrow dimension to at least \(rule.value) \(unit).",
                 rawLine: "MIN_WIDTH layer=\(rectangle.layer) id=\(rectangle.id)"
             )
         }
@@ -52,7 +51,6 @@ extension NativeDRCBackend {
                 unit: unit,
                 region: rectangle.region,
                 relatedShapeIDs: [rectangle.id],
-                suggestedFix: "Reduce the longest dimension to at most \(rule.value) \(unit).",
                 rawLine: "MAX_WIDTH layer=\(rectangle.layer) id=\(rectangle.id)"
             )
         }
@@ -76,7 +74,6 @@ extension NativeDRCBackend {
                 region: rectangle.region,
                 relatedShapeIDs: [rectangle.id],
                 relatedNetIDs: rectangle.netID.map { [$0] } ?? [],
-                suggestedFix: "Remove or repair the source geometry that produced this forbidden marker.",
                 rawLine: "FORBIDDEN_LAYER layer=\(rectangle.layer) id=\(rectangle.id)"
             )
         }
@@ -119,7 +116,6 @@ extension NativeDRCBackend {
                 region: rectangle.region,
                 relatedShapeIDs: [rectangle.id],
                 relatedNetIDs: rectangle.netID.map { [$0] } ?? [],
-                suggestedFix: "Snap \(coordinateNames) for shape \(rectangle.id) to the \(rule.value) \(unit) manufacturing grid.",
                 rawLine: "MANUFACTURING_GRID layer=\(rectangle.layer) id=\(rectangle.id) coordinates=\(coordinateNames)"
             )
         }
@@ -157,7 +153,6 @@ extension NativeDRCBackend {
                 unit: "\(unit)^2",
                 region: rectangle.region,
                 relatedShapeIDs: [rectangle.id],
-                suggestedFix: "Increase the shape area to at least \(rule.value) \(unit)^2.",
                 rawLine: "MIN_AREA layer=\(rectangle.layer) id=\(rectangle.id)"
             )
         }

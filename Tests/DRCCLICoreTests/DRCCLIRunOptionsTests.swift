@@ -346,7 +346,6 @@ extension DRCCLIOptionsTests {
         #expect(diagnostic.relatedShapeIDs == ["thin"])
         #expect(diagnostic.measured == 0.1)
         #expect(diagnostic.required == 0.5)
-        #expect(diagnostic.suggestedFix != nil)
 
         #expect(!manifest.passed)
         #expect(manifest.completed)

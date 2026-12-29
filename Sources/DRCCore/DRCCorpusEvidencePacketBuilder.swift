@@ -32,7 +32,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                 backendID: report.runOptions.oracleBackendIDOverride
             ),
             intent: DRCEvidenceIntent(
-                summary: "Expose retained DRC corpus observations as decision material.",
+                summary: "Retained DRC corpus observations.",
                 designContext: "DRC corpus assessment with rule-ID expectations, oracle comparison, coverage, and runtime criteria.",
                 requestedObservations: [
                     "corpus-readiness",
@@ -41,7 +41,6 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                     "oracle-agreement",
                     "coverage-tags",
                     "duration-budget",
-                    "repair-planning-diagnostics",
                 ]
             ),
             inputs: inputs,
@@ -55,7 +54,6 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
             metrics: metrics(report: report, contexts: caseContexts),
             diagnostics: diagnostics,
             confidence: confidence(report: report, diagnostics: diagnostics),
-            decisionHints: decisionHints(diagnostics: diagnostics, report: report),
             coverageTags: report.summary.coverageTagCounts.keys.sorted(),
             relatedEvidenceIDs: ["drc-corpus:\(URL(filePath: reportPath).deletingPathExtension().lastPathComponent)"]
         )
@@ -115,14 +113,16 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                     caseKey: caseKey,
                     issueID: "case-id-empty",
                     caseID: nil,
-                    reason: "The DRC corpus case ID is empty and cannot be used as a stable evidence namespace."
+                    reason: "The DRC corpus case ID is empty and cannot be used as a stable evidence namespace.",
+                    correction: "provide_drc_corpus_case_id"
                 ))
             } else if trimmedCaseID != result.caseID || trimmedCaseID != baseKey {
                 diagnostics.append(caseIDDiagnostic(
                     caseKey: caseKey,
                     issueID: "case-id-unsafe",
                     caseID: trimmedCaseID,
-                    reason: "The DRC corpus case ID contains characters that are not valid in evidence artifact IDs."
+                    reason: "The DRC corpus case ID contains characters that are not valid in evidence artifact IDs.",
+                    correction: "correct_drc_corpus_case_id_characters"
                 ))
             }
 
@@ -131,14 +131,16 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                     caseKey: caseKey,
                     issueID: "case-id-duplicate",
                     caseID: trimmedCaseID.isEmpty ? nil : trimmedCaseID,
-                    reason: "The DRC corpus case ID is duplicated and would otherwise collide in evidence IDs."
+                    reason: "The DRC corpus case ID is duplicated and would otherwise collide in evidence IDs.",
+                    correction: "provide_unique_drc_corpus_case_id"
                 ))
             } else if namespaceOccurrence > 1 {
                 diagnostics.append(caseIDDiagnostic(
                     caseKey: caseKey,
                     issueID: "case-id-namespace-collision",
                     caseID: trimmedCaseID.isEmpty ? nil : trimmedCaseID,
-                    reason: "The DRC corpus case ID normalizes to an evidence namespace already used by another case."
+                    reason: "The DRC corpus case ID normalizes to an evidence namespace already used by another case.",
+                    correction: "provide_unique_drc_corpus_case_id"
                 ))
             }
 
@@ -243,8 +245,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                     component: "drc-corpus-evidence",
                     status: .unknown,
                     reason: "The corpus report contains no cases.",
-                    artifactIDs: [reportArtifactID].compactMap { $0 },
-                    suggestedActions: ["add_drc_corpus_cases"]
+                    artifactIDs: [reportArtifactID].compactMap { $0 }
                 )
             ]
         }
@@ -255,8 +256,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                     component: "drc-evidence-artifacts",
                     status: .blocked,
                     reason: "One or more DRC corpus evidence identifiers or artifact references are not safe to trust.",
-                    artifactIDs: [reportArtifactID].compactMap { $0 },
-                    suggestedActions: ["inspect_drc_corpus_artifact_paths", "regenerate_drc_corpus_report"]
+                    artifactIDs: [reportArtifactID].compactMap { $0 }
                 ),
             ]
         if report.summary.primaryExecutionFailedCaseCount == caseCount {
@@ -265,11 +265,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                     component: "drc-corpus-evidence",
                     status: .blocked,
                     reason: "Every primary DRC corpus case failed before usable diagnostics were produced.",
-                    artifactIDs: [reportArtifactID].compactMap { $0 },
-                    suggestedActions: [
-                        "inspect_drc_backend_logs",
-                        "verify_drc_inputs_and_pdk_profile",
-                    ]
+                    artifactIDs: [reportArtifactID].compactMap { $0 }
                 )
             ]
         }
@@ -287,17 +283,13 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                 status: report.summary.oracleReadinessBlockedCaseCount == 0 ? .ready : .blocked,
                 reason: report.summary.oracleReadinessBlockedCaseCount == 0
                     ? "Oracle comparison evidence is available."
-                    : "One or more oracle comparison cases were blocked before agreement could be evaluated.",
-                suggestedActions: report.summary.oracleReadinessBlockedCaseCount == 0
-                    ? []
-                    : ["inspect_oracle_backend_readiness", "inspect_oracle_backend_logs"]
+                    : "One or more oracle comparison cases were blocked before agreement could be evaluated."
             ))
         } else {
             values.append(DRCEvidenceReadiness(
                 component: "drc-oracle-comparison",
                 status: .unknown,
-                reason: "No oracle comparison cases are present in this corpus report.",
-                suggestedActions: ["run_drc_corpus_with_oracle_backend_when_benchmarking"]
+                reason: "No oracle comparison cases are present in this corpus report."
             ))
         }
         return values
@@ -409,8 +401,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                 message: failure.message,
                 observedValue: failure.observedDouble,
                 requiredValue: failure.requiredDouble,
-                artifactIDs: ["drc-corpus-report"],
-                suggestedActions: suggestedActions(category: category(assessmentCode: failure.code))
+                artifactIDs: ["drc-corpus-report"]
             ))
         }
         for context in contexts {
@@ -435,8 +426,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                 category: "primary_execution",
                 message: executionError,
                 caseID: context.payloadCaseID,
-                artifactIDs: artifactIDs,
-                suggestedActions: suggestedActions(category: "primary_execution")
+                artifactIDs: artifactIDs
             ))
         }
         if !result.expectationMatched {
@@ -446,8 +436,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                 category: "expectation_mismatch",
                 message: "Expected DRC pass state or active rule IDs did not match observed native DRC output.",
                 caseID: context.payloadCaseID,
-                artifactIDs: artifactIDs,
-                suggestedActions: suggestedActions(category: "expectation_mismatch")
+                artifactIDs: artifactIDs
             ))
         }
         if !result.durationBudgetPassed {
@@ -460,8 +449,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                 observedValue: result.durationSeconds,
                 requiredValue: result.expectedMaxDurationSeconds,
                 unit: "s",
-                artifactIDs: artifactIDs,
-                suggestedActions: suggestedActions(category: "duration_budget")
+                artifactIDs: artifactIDs
             ))
         }
         for (index, reason) in result.failureReasons.enumerated() {
@@ -472,8 +460,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                 category: category,
                 message: reason,
                 caseID: context.payloadCaseID,
-                artifactIDs: artifactIDs,
-                suggestedActions: suggestedActions(category: category)
+                artifactIDs: artifactIDs
             ))
         }
         if let oracle = result.oracleResult {
@@ -494,8 +481,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                 category: "oracle_readiness",
                 message: oracle.readinessDiagnostics.joined(separator: "; "),
                 caseID: context.payloadCaseID,
-                artifactIDs: artifactIDs,
-                suggestedActions: suggestedActions(category: "oracle_readiness")
+                artifactIDs: artifactIDs
             ))
         }
         if let executionError = oracle.executionError {
@@ -505,8 +491,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                 category: "oracle_execution",
                 message: executionError,
                 caseID: context.payloadCaseID,
-                artifactIDs: artifactIDs,
-                suggestedActions: suggestedActions(category: "oracle_execution")
+                artifactIDs: artifactIDs
             ))
         }
         if !oracle.agreementPassed {
@@ -516,8 +501,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                 category: "oracle_agreement",
                 message: "Native DRC and oracle DRC did not agree for this case.",
                 caseID: context.payloadCaseID,
-                artifactIDs: artifactIDs,
-                suggestedActions: suggestedActions(category: "oracle_agreement")
+                artifactIDs: artifactIDs
             ))
         }
         for (index, reason) in oracle.failureReasons.enumerated() {
@@ -528,8 +512,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
                 category: category,
                 message: reason,
                 caseID: context.payloadCaseID,
-                artifactIDs: artifactIDs,
-                suggestedActions: suggestedActions(category: category)
+                artifactIDs: artifactIDs
             ))
         }
     }
@@ -577,36 +560,6 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
             evidenceCount: evidenceCount,
             limitationCount: diagnostics.count
         )
-    }
-
-    private func decisionHints(
-        diagnostics: [DRCEvidenceDiagnostic],
-        report: DRCCorpusReport
-    ) -> [DRCEvidenceDecisionHint] {
-        if diagnostics.isEmpty {
-            return [
-                DRCEvidenceDecisionHint(
-                    hintID: "drc-corpus-evidence-ready",
-                    priority: .low,
-                    summary: "Submit the complete DRC corpus evidence to the external trust gate.",
-                    suggestedActions: ["evaluate_drc_evidence_trust"]
-                )
-            ]
-        }
-        var groups: [String: [DRCEvidenceDiagnostic]] = [:]
-        for diagnostic in diagnostics {
-            groups[diagnostic.category, default: []].append(diagnostic)
-        }
-        return groups.keys.sorted().map { category in
-            let groupedDiagnostics = groups[category] ?? []
-            return DRCEvidenceDecisionHint(
-                hintID: "drc:\(category)",
-                priority: priority(category: category, report: report),
-                summary: summary(category: category, count: groupedDiagnostics.count),
-                diagnosticIDs: groupedDiagnostics.map(\.diagnosticID),
-                suggestedActions: suggestedActions(category: category)
-            )
-        }
     }
 
     private func summaryMetrics(_ report: DRCCorpusReport) -> [String: Double] {
@@ -678,72 +631,12 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
             .replacingOccurrences(of: "-", with: "_")
     }
 
-    private func suggestedActions(category: String) -> [String] {
-        switch category {
-        case "artifact_integrity":
-            return ["inspect_drc_corpus_artifact_paths", "regenerate_drc_corpus_report"]
-        case "primary_execution":
-            return ["inspect_drc_backend_logs", "verify_drc_inputs_and_pdk_profile"]
-        case "oracle_execution":
-            return ["inspect_oracle_backend_logs", "verify_oracle_tool_configuration"]
-        case "oracle_readiness":
-            return ["inspect_oracle_backend_readiness", "inspect_oracle_backend_logs"]
-        case "oracle_agreement":
-            return ["compare_native_and_oracle_rule_ids", "inspect_rule_mapping"]
-        case "expectation_mismatch", "rule_set_mismatch":
-            return ["inspect_expected_rule_ids", "inspect_native_drc_diagnostic_mapping"]
-        case "duration_budget":
-            return ["inspect_case_runtime_and_technology_complexity"]
-        case "coverage_gap":
-            return ["add_missing_drc_corpus_coverage"]
-        case "corpus_gate":
-            return ["inspect_failing_drc_corpus_cases"]
-        default:
-            return ["inspect_drc_corpus_diagnostics"]
-        }
-    }
-
-    private func priority(category: String, report: DRCCorpusReport) -> DRCEvidenceDecisionPriority {
-        switch category {
-        case "artifact_integrity", "primary_execution", "oracle_readiness", "oracle_execution":
-            return .high
-        case "oracle_agreement", "coverage_gap", "expectation_mismatch", "rule_set_mismatch", "corpus_gate":
-            return .medium
-        default:
-            return report.assessment.meetsCriteria ? .low : .medium
-        }
-    }
-
-    private func summary(category: String, count: Int) -> String {
-        switch category {
-        case "artifact_integrity":
-            return "\(count) DRC evidence artifact integrity issue(s) need corpus report inspection."
-        case "primary_execution":
-            return "\(count) primary DRC execution issue(s) need backend or input inspection."
-        case "oracle_execution":
-            return "\(count) DRC oracle execution issue(s) need oracle tool inspection."
-        case "oracle_readiness":
-            return "\(count) DRC oracle readiness issue(s) blocked benchmark comparison."
-        case "oracle_agreement":
-            return "\(count) native-vs-oracle DRC agreement issue(s) need rule mapping inspection."
-        case "coverage_gap":
-            return "\(count) DRC coverage gap(s) fail the current corpus assessment criteria."
-        case "expectation_mismatch", "rule_set_mismatch":
-            return "\(count) DRC expected-vs-observed diagnostic mismatch issue(s) need rule-ID inspection."
-        case "duration_budget":
-            return "\(count) DRC duration budget issue(s) need runtime inspection."
-        case "corpus_gate":
-            return "\(count) DRC corpus gate issue(s) fail the current assessment."
-        default:
-            return "\(count) DRC diagnostic issue(s) need inspection."
-        }
-    }
-
     private func caseIDDiagnostic(
         caseKey: String,
         issueID: String,
         caseID: String?,
-        reason: String
+        reason: String,
+        correction: String
     ) -> DRCEvidenceDiagnostic {
         DRCEvidenceDiagnostic(
             diagnosticID: "\(caseKey):\(issueID)",
@@ -751,7 +644,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
             category: "artifact_integrity",
             message: reason,
             caseID: caseID,
-            suggestedActions: suggestedActions(category: "artifact_integrity")
+            suggestedActions: [correction]
         )
     }
 
@@ -767,7 +660,7 @@ public struct DRCCorpusEvidencePacketBuilder: Sendable {
             category: "artifact_integrity",
             message: "The DRC corpus \(sourceField) artifact reference is not safe to trust: \(reason)",
             caseID: caseID,
-            suggestedActions: suggestedActions(category: "artifact_integrity")
+            suggestedActions: ["correct_drc_corpus_artifact_path"]
         )
     }
 

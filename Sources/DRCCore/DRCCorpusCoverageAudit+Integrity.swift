@@ -7,7 +7,6 @@ extension DRCCorpusCoverageAudit {
         appendSummaryIssues(&issues)
         appendCoverageFamilyIssues(&issues)
         appendMissingRequirementIssues(&issues)
-        appendSuggestedActionIssues(&issues)
         return issues
     }
 
@@ -16,8 +15,7 @@ extension DRCCorpusCoverageAudit {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_schema_version_unsupported",
                 fieldPath: "schemaVersion",
-                message: "DRC corpus coverage audit schemaVersion \(schemaVersion) is not supported.",
-                suggestedActions: ["regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit schemaVersion \(schemaVersion) is not supported."
             ))
         }
         appendNonEmptyIssue(&issues, value: auditID, fieldPath: "auditID")
@@ -86,8 +84,7 @@ extension DRCCorpusCoverageAudit {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_non_finite_report_age_seconds",
                 fieldPath: "summary.reportAgeSeconds",
-                message: "DRC corpus coverage audit reportAgeSeconds must be finite when present.",
-                suggestedActions: ["inspect_drc_corpus_report_timestamps", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit reportAgeSeconds must be finite when present."
             ))
         }
         appendCountUpperBoundIssue(
@@ -127,8 +124,7 @@ extension DRCCorpusCoverageAudit {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_status_mismatch",
                 fieldPath: "status",
-                message: "DRC coverage status must agree with the missing requirements.",
-                suggestedActions: ["inspect_drc_corpus_coverage_audit", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC coverage status must agree with the missing requirements."
             ))
         }
         let missingRequirementIDs = Set(missingRequirements.map(\.requirementID).filter { !$0.isEmpty })
@@ -136,16 +132,14 @@ extension DRCCorpusCoverageAudit {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_missing_requirement_count_mismatch",
                 fieldPath: "summary.missingRequirementCount",
-                message: "DRC corpus coverage audit missingRequirementCount does not match unique missing requirements.",
-                suggestedActions: ["inspect_drc_corpus_coverage_audit", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit missingRequirementCount does not match unique missing requirements."
             ))
         }
         if summary.observedCoverageTagCount != observedCoverageTags.count {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_observed_tag_count_mismatch",
                 fieldPath: "summary.observedCoverageTagCount",
-                message: "DRC corpus coverage audit observedCoverageTagCount does not match observedCoverageTags.",
-                suggestedActions: ["inspect_drc_corpus_coverage_tags", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit observedCoverageTagCount does not match observedCoverageTags."
             ))
         }
     }
@@ -159,8 +153,7 @@ extension DRCCorpusCoverageAudit {
                 issues.append(.issue(
                     code: "drc_corpus_coverage_audit_duplicate_family_id",
                     fieldPath: "\(prefix).familyID",
-                    message: "DRC corpus coverage audit coverage family \(family.familyID) is duplicated.",
-                    suggestedActions: ["inspect_drc_corpus_coverage_families", "regenerate_drc_corpus_coverage_audit"]
+                    message: "DRC corpus coverage audit coverage family \(family.familyID) is duplicated."
                 ))
             }
             appendNonNegativeIssue(&issues, value: family.observedCaseCount, fieldPath: "\(prefix).observedCaseCount")
@@ -205,12 +198,10 @@ extension DRCCorpusCoverageAudit {
         let excess = overflow || total > required
         let scope = familyPath == nil ? "" : "family_"
         let difference = excess ? "exceed_required" : "below_required"
-        let action = familyPath == nil ? "inspect_drc_corpus_coverage_policy" : "inspect_drc_corpus_coverage_families"
         issues.append(.issue(
             code: "drc_corpus_coverage_audit_\(scope)requirement_counts_\(difference)",
             fieldPath: "\(familyPath ?? "summary").requiredRequirementCount",
-            message: "Satisfied and missing requirement counts must add up to the required count.",
-            suggestedActions: [action, "regenerate_drc_corpus_coverage_audit"]
+            message: "Satisfied and missing requirement counts must add up to the required count."
         ))
     }
 
@@ -226,24 +217,21 @@ extension DRCCorpusCoverageAudit {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_covered_tag_not_required",
                 fieldPath: "\(prefix).coveredRequiredCoverageTags",
-                message: "DRC corpus coverage audit coverage family marks non-required tag \(tag) as covered.",
-                suggestedActions: ["inspect_drc_corpus_coverage_families", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit coverage family marks non-required tag \(tag) as covered."
             ))
         }
         for tag in missingTags where !requiredTags.contains(tag) {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_missing_tag_not_required",
                 fieldPath: "\(prefix).missingRequiredCoverageTags",
-                message: "DRC corpus coverage audit coverage family marks non-required tag \(tag) as missing.",
-                suggestedActions: ["inspect_drc_corpus_coverage_families", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit coverage family marks non-required tag \(tag) as missing."
             ))
         }
         for tag in coveredTags.intersection(missingTags) {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_tag_both_covered_and_missing",
                 fieldPath: "\(prefix).coveredRequiredCoverageTags",
-                message: "DRC corpus coverage audit coverage family marks tag \(tag) as both covered and missing.",
-                suggestedActions: ["inspect_drc_corpus_coverage_families", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit coverage family marks tag \(tag) as both covered and missing."
             ))
         }
     }
@@ -261,37 +249,7 @@ extension DRCCorpusCoverageAudit {
                 issues.append(.issue(
                     code: "drc_corpus_coverage_audit_duplicate_missing_requirement_id",
                     fieldPath: "\(prefix).requirementID",
-                    message: "DRC corpus coverage audit missing requirement \(requirement.requirementID) is duplicated.",
-                    suggestedActions: ["inspect_drc_corpus_coverage_policy", "regenerate_drc_corpus_coverage_audit"]
-                ))
-            }
-        }
-    }
-
-    private func appendSuggestedActionIssues(_ issues: inout [DRCCorpusCoverageAuditIntegrityIssue]) {
-        let missingRequirementIDs = Set(missingRequirements.map(\.requirementID).filter { !$0.isEmpty })
-        var seenActionKeys: Set<String> = []
-        for (index, action) in suggestedActions.enumerated() {
-            let prefix = "suggestedActions[\(index)]"
-            appendNonEmptyIssue(&issues, value: action.actionID, fieldPath: "\(prefix).actionID")
-            appendNonEmptyIssue(&issues, value: action.requirementID, fieldPath: "\(prefix).requirementID")
-            appendNonEmptyIssue(&issues, value: action.reason, fieldPath: "\(prefix).reason")
-            let key = "\(action.actionID):\(action.requirementID)"
-            if !action.actionID.isEmpty, !action.requirementID.isEmpty, !seenActionKeys.insert(key).inserted {
-                issues.append(.issue(
-                    code: "drc_corpus_coverage_audit_duplicate_suggested_action",
-                    fieldPath: "\(prefix).actionID",
-                    message: "DRC corpus coverage audit suggested action \(key) is duplicated.",
-                    suggestedActions: ["inspect_drc_corpus_coverage_actions", "regenerate_drc_corpus_coverage_audit"]
-                ))
-            }
-            if !action.requirementID.isEmpty,
-               !missingRequirementIDs.contains(action.requirementID) {
-                issues.append(.issue(
-                    code: "drc_corpus_coverage_audit_dangling_suggested_action_requirement",
-                    fieldPath: "\(prefix).requirementID",
-                    message: "DRC corpus coverage audit suggested action references an unknown missing requirement.",
-                    suggestedActions: ["inspect_drc_corpus_coverage_actions", "regenerate_drc_corpus_coverage_audit"]
+                    message: "DRC corpus coverage audit missing requirement \(requirement.requirementID) is duplicated."
                 ))
             }
         }
@@ -306,8 +264,7 @@ extension DRCCorpusCoverageAudit {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_required_field_empty",
                 fieldPath: fieldPath,
-                message: "DRC corpus coverage audit field \(fieldPath) must not be empty.",
-                suggestedActions: ["inspect_drc_corpus_coverage_audit", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit field \(fieldPath) must not be empty."
             ))
         }
     }
@@ -321,8 +278,7 @@ extension DRCCorpusCoverageAudit {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_negative_count",
                 fieldPath: fieldPath,
-                message: "DRC corpus coverage audit count \(fieldPath) cannot be negative.",
-                suggestedActions: ["inspect_drc_corpus_coverage_audit_counts", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit count \(fieldPath) cannot be negative."
             ))
         }
     }
@@ -338,8 +294,7 @@ extension DRCCorpusCoverageAudit {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_count_exceeds_total",
                 fieldPath: fieldPath,
-                message: "DRC corpus coverage audit count \(fieldPath) exceeds \(upperBoundFieldPath).",
-                suggestedActions: ["inspect_drc_corpus_coverage_audit_counts", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit count \(fieldPath) exceeds \(upperBoundFieldPath)."
             ))
         }
     }
@@ -353,8 +308,7 @@ extension DRCCorpusCoverageAudit {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_invalid_unit_rate",
                 fieldPath: fieldPath,
-                message: "DRC corpus coverage audit rate \(fieldPath) must be finite and between 0 and 1.",
-                suggestedActions: ["inspect_drc_corpus_coverage_audit_rates", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit rate \(fieldPath) must be finite and between 0 and 1."
             ))
         }
     }
@@ -368,24 +322,21 @@ extension DRCCorpusCoverageAudit {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_path_has_whitespace",
                 fieldPath: fieldPath,
-                message: "DRC corpus coverage audit path \(path) contains leading or trailing whitespace.",
-                suggestedActions: ["normalize_drc_corpus_coverage_audit_path", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit path \(path) contains leading or trailing whitespace."
             ))
         }
         if path.contains("://") {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_path_has_url_scheme",
                 fieldPath: fieldPath,
-                message: "DRC corpus coverage audit path \(path) contains a URL scheme.",
-                suggestedActions: ["use_local_drc_corpus_report_path", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit path \(path) contains a URL scheme."
             ))
         }
         if path.hasPrefix("~") {
             issues.append(.issue(
                 code: "drc_corpus_coverage_audit_path_has_home_shortcut",
                 fieldPath: fieldPath,
-                message: "DRC corpus coverage audit path \(path) starts with a home-directory shortcut.",
-                suggestedActions: ["expand_drc_corpus_report_path", "regenerate_drc_corpus_coverage_audit"]
+                message: "DRC corpus coverage audit path \(path) starts with a home-directory shortcut."
             ))
         }
     }

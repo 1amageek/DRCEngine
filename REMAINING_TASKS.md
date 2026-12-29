@@ -12,7 +12,6 @@ paths, not from structure-only inspection.
 |---|---|---|---|---|
 | DRC-3 | P2 | DRCEngine | Broaden standard-mask input lanes into larger foundry-oriented coverage. | GDSII/OASIS/CIF/DXF cases cover hierarchy, scale, rule families, malformed input, and native/external equivalence with deterministic budgets. |
 | DRC-4 | P2 | DRCEngine | Add larger public-PDK benchmark suites and regression budgets. | Benchmarks define input size, rule mix, latency, memory/allocation targets, deterministic results, and failure thresholds. |
-| DRC-5 | P2 | DRCEngine and layout-operation owners | Expand repair-hint normalization to every active diagnostic kind. | Each diagnostic maps to a typed, executable, benchmarked layout operation or an explicit non-executable reason, followed by DRC/LVS verification gates. |
 | DRC-6 | P2 | DRCEngine security boundary | Add external trust-root rotation and key IDs for multi-tenant workflows. | Signed artifact verification supports explicit key identity, rotation, revocation/failure behavior, and retained audit evidence without accepting an unknown key. |
 
 ## External prerequisites
@@ -35,5 +34,5 @@ clean result or committed regression corpus is not foundry qualification.
 - `GOAL_STATUS.md`
 - `README.md`
 - `Sources/DRCCore/DRCCapabilitySnapshotProvider.swift`
-- Native, standard-mask, Magic, antenna, corpus, and repair-hint paths
+- Native, standard-mask, Magic, antenna, and corpus paths
 - `Sources` incomplete-implementation marker scan

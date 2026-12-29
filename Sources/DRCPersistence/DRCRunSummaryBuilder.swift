@@ -92,13 +92,16 @@ public struct DRCRunSummaryBuilder: Sendable {
 }
 
 public struct DRCRunSummaryReport: Sendable, Codable, Hashable {
+    /// The schema version written by this package.
+    public static let currentSchemaVersion = 2
+
     public let schemaVersion: Int
     public let reportURL: URL?
     public let manifestURL: URL?
     public let summary: DRCRunSummary
 
     public init(
-        schemaVersion: Int = 1,
+        schemaVersion: Int = DRCRunSummaryReport.currentSchemaVersion,
         reportURL: URL?,
         manifestURL: URL?,
         summary: DRCRunSummary
@@ -164,7 +167,6 @@ public struct DRCViolationBucketSummary: Sendable, Codable, Hashable {
     public let representativeRegion: DRCRegion?
     public let relatedShapeIDs: [String]
     public let relatedNetIDs: [String]
-    public let suggestedFixes: [String]
 
     public init(
         ruleID: String?,
@@ -176,8 +178,7 @@ public struct DRCViolationBucketSummary: Sendable, Codable, Hashable {
         required: Double?,
         representativeRegion: DRCRegion? = nil,
         relatedShapeIDs: [String],
-        relatedNetIDs: [String],
-        suggestedFixes: [String]
+        relatedNetIDs: [String]
     ) {
         self.ruleID = ruleID
         self.kind = kind
@@ -189,7 +190,6 @@ public struct DRCViolationBucketSummary: Sendable, Codable, Hashable {
         self.representativeRegion = representativeRegion
         self.relatedShapeIDs = relatedShapeIDs
         self.relatedNetIDs = relatedNetIDs
-        self.suggestedFixes = suggestedFixes
     }
 
     fileprivate var sortKey: String {
@@ -212,7 +212,6 @@ private struct DRCViolationBucketAccumulator {
     var representativeRegion: DRCRegion?
     var relatedShapeIDs: Set<String> = []
     var relatedNetIDs: Set<String> = []
-    var suggestedFixes: Set<String> = []
 
     mutating func add(_ diagnostic: DRCDiagnostic) {
         if diagnostic.isWaived {
@@ -231,9 +230,6 @@ private struct DRCViolationBucketAccumulator {
         }
         relatedShapeIDs.formUnion(diagnostic.relatedShapeIDs)
         relatedNetIDs.formUnion(diagnostic.relatedNetIDs)
-        if let suggestedFix = diagnostic.suggestedFix {
-            suggestedFixes.insert(suggestedFix)
-        }
     }
 
     var summary: DRCViolationBucketSummary {
@@ -247,8 +243,7 @@ private struct DRCViolationBucketAccumulator {
             required: required,
             representativeRegion: representativeRegion,
             relatedShapeIDs: relatedShapeIDs.sorted(),
-            relatedNetIDs: relatedNetIDs.sorted(),
-            suggestedFixes: suggestedFixes.sorted()
+            relatedNetIDs: relatedNetIDs.sorted()
         )
     }
 }

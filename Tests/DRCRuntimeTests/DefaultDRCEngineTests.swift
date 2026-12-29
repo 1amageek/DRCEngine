@@ -565,8 +565,9 @@ struct DefaultDRCEngineTests {
         ]).validate()
 
         #expect(issues.contains { $0.code == "drc_waiver_unscoped" })
+        #expect(issues.count == 1)
         #expect(issues.allSatisfy { !$0.fieldPath.isEmpty })
-        #expect(issues.allSatisfy { !$0.suggestedActions.isEmpty })
+        #expect(issues.first?.suggestedActions == ["provide_drc_waiver_scope_selector"])
     }
 
     @Test func unscopedWaiverFileIsRejectedBeforeChangingVerdict() async throws {

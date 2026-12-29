@@ -318,7 +318,6 @@ struct NativeDRCBackendTests {
         #expect(diagnostic.region == DRCRegion(x: 0, y: 0, width: 6, height: 2))
         #expect(diagnostic.relatedShapeIDs == ["wire", "gate"])
         #expect(diagnostic.relatedNetIDs == ["out"])
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func maximumAntennaRatioAccumulatesConfiguredLayers() async throws {
@@ -393,7 +392,6 @@ struct NativeDRCBackendTests {
         #expect(diagnostic.region == DRCRegion(x: 0, y: 0, width: 8, height: 2))
         #expect(diagnostic.relatedShapeIDs == ["m1_wire", "m2_wire", "gate"])
         #expect(diagnostic.relatedNetIDs == ["out"])
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func detailedSurfaceAntennaUsesPerLayerRatioGate() async throws {
@@ -829,7 +827,6 @@ struct NativeDRCBackendTests {
         #expect(diagnostic.relatedNetIDs == ["out"])
         #expect(diagnostic.message.contains("process step m1"))
         #expect(diagnostic.rawLine.contains("step=m1"))
-        #expect(diagnostic.suggestedFix?.contains("process step m1") == true)
     }
 
     @Test func maximumAntennaRatioRequiresCutPathForConfiguredCutConnections() async throws {
@@ -1082,7 +1079,6 @@ struct NativeDRCBackendTests {
         #expect(diagnostic.relatedNetIDs == ["out"])
         #expect(diagnostic.message.contains("through contact,via1"))
         #expect(diagnostic.rawLine.contains("cuts=contact,via1"))
-        #expect(diagnostic.suggestedFix?.contains("cut stack") == true)
     }
 
     @Test func partialAntennaCutStageUsesLowerConnectivityWithoutUpperMetal() async throws {
@@ -1194,7 +1190,6 @@ struct NativeDRCBackendTests {
         #expect(abs(region.width - 0.2) < 0.000001)
         #expect(region.height == 2)
         #expect(diagnostic.relatedShapeIDs == ["left", "right", "bridge"])
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func minimumSpacingViolationFails() async throws {
@@ -1780,7 +1775,6 @@ struct NativeDRCBackendTests {
         #expect(diagnostic.relatedShapeIDs == ["lower", "upper"])
         #expect(diagnostic.relatedViaIDs.isEmpty)
         #expect(diagnostic.relatedNetIDs == ["sig"])
-        #expect(diagnostic.suggestedFix?.contains("Add 1 via1 cut") == true)
         #expect(diagnostic.rawLine.contains("cuts="))
     }
 
@@ -1913,7 +1907,7 @@ struct NativeDRCBackendTests {
         #expect(diagnostic.relatedShapeIDs == ["via1", "m1_left", "m1_right"])
         #expect(diagnostic.relatedNetIDs == ["sig"])
         #expect(diagnostic.rawLine.contains("mode=union"))
-        #expect(diagnostic.suggestedFix?.contains("union") == true)
+        #expect(diagnostic.message.contains("composite"))
     }
 
     @Test func minimumEnclosureViolationFails() async throws {
@@ -1957,7 +1951,6 @@ struct NativeDRCBackendTests {
         #expect(diagnostic.region == DRCRegion(x: 0, y: 0, width: 1.3, height: 1))
         #expect(diagnostic.relatedShapeIDs == ["via1_bad", "m1_cover"])
         #expect(diagnostic.rawLine.contains("mode=union"))
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func minimumExtensionViolationFails() async throws {
@@ -2022,7 +2015,6 @@ struct NativeDRCBackendTests {
         #expect(diagnostic.relatedShapeIDs == ["active", "poly"])
         #expect(diagnostic.relatedNetIDs == ["sig"])
         #expect(diagnostic.rawLine.contains("direction=horizontal"))
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func minimumExtensionIgnoresPartialOverlapThatDoesNotCoverEnclosedInterval() async throws {
@@ -2183,7 +2175,6 @@ struct NativeDRCBackendTests {
         #expect(abs(region.width - 0.2) < 0.000001)
         #expect(abs(region.height - 0.2) < 0.000001)
         #expect(diagnostic.relatedShapeIDs == ["bottom", "left", "right", "top"])
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func minimumEnclosedAreaIgnoresExteriorOpenings() async throws {

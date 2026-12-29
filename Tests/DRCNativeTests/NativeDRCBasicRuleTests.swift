@@ -92,7 +92,6 @@ struct NativeDRCBasicRuleTests {
         #expect(diagnostic.relatedShapeIDs == ["offgrid"])
         #expect(diagnostic.relatedNetIDs == ["sig"])
         #expect(diagnostic.rawLine.contains("coordinates=xMax"))
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func minimumWidthViolationFails() async throws {
@@ -128,7 +127,6 @@ struct NativeDRCBasicRuleTests {
         #expect(diagnostic.unit == "micrometer")
         #expect(diagnostic.region == DRCRegion(x: 0, y: 0, width: 0.1, height: 1))
         #expect(diagnostic.relatedShapeIDs == ["thin"])
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func maximumWidthViolationFails() async throws {
@@ -165,7 +163,6 @@ struct NativeDRCBasicRuleTests {
         #expect(diagnostic.region == DRCRegion(x: 0, y: 0, width: 3, height: 0.8))
         #expect(diagnostic.relatedShapeIDs == ["wide"])
         #expect(diagnostic.rawLine.contains("MAX_WIDTH"))
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func forbiddenLayerViolationFails() async throws {
@@ -216,7 +213,6 @@ struct NativeDRCBasicRuleTests {
         #expect(diagnostic.relatedShapeIDs == ["m1_not_m2_marker"])
         #expect(diagnostic.relatedNetIDs == ["sig"])
         #expect(diagnostic.rawLine.contains("FORBIDDEN_LAYER"))
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func minimumAreaViolationFails() async throws {
@@ -252,7 +248,6 @@ struct NativeDRCBasicRuleTests {
         #expect(diagnostic.unit == "micrometer^2")
         #expect(diagnostic.region == DRCRegion(x: 0, y: 0, width: 0.4, height: 0.4))
         #expect(diagnostic.relatedShapeIDs == ["small"])
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func maximumDensityViolationFails() async throws {
@@ -295,7 +290,6 @@ struct NativeDRCBasicRuleTests {
         #expect(diagnostic.unit == "ratio")
         #expect(diagnostic.region == DRCRegion(x: 0, y: 0, width: 1, height: 1))
         #expect(diagnostic.relatedShapeIDs == ["dense"])
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func minimumDensityViolationFails() async throws {
@@ -340,7 +334,6 @@ struct NativeDRCBasicRuleTests {
         #expect(diagnostic.unit == "ratio")
         #expect(diagnostic.region == DRCRegion(x: 0, y: 0, width: 1, height: 1))
         #expect(diagnostic.relatedShapeIDs == ["sparse"])
-        #expect(diagnostic.suggestedFix != nil)
     }
 
     @Test func minimumDensityViolationFailsForEmptyTargetLayerWithExplicitWindow() async throws {
@@ -462,7 +455,7 @@ struct NativeDRCBasicRuleTests {
                 let diagnostic = try #require(execution.result.diagnostics.first)
                 #expect(diagnostic.measured == 1)
                 #expect(diagnostic.relatedViaIDs == cuts.map(\.id))
-                #expect(diagnostic.suggestedFix?.hasPrefix("Add 1 V1") == true)
+                #expect(diagnostic.required == 2)
             }
         }
     }

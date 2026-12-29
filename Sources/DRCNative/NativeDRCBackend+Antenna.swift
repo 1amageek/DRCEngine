@@ -140,7 +140,6 @@ extension NativeDRCBackend {
                 relatedShapeIDs: relatedShapeIDs,
                 relatedViaIDs: connected.cutRectangles.map(\.id),
                 relatedNetIDs: [netID],
-                suggestedFix: "Reduce the measured antenna contribution on net \(netID)\(stepMessage) across \(layerDescription)\(cutMessage), increase gate area, add protection, or review the cut stack.",
                 rawLine: "MAX_ANTENNA_EFFECTIVE_RATIO model=\(model.rawValue)\(stepRawLine) layers=\(layerDescription)\(cutRawLine) contributions=\(contributionMessage) net=\(netID)"
             ))
         }

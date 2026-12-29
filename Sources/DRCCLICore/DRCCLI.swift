@@ -166,9 +166,6 @@ public enum DRCCLI {
         if arguments.contains("--capabilities") {
             return try runCapabilities(arguments: arguments, writer: writer)
         }
-        if arguments.contains("--repair-hints-from-report") {
-            return try runRepairHints(arguments: arguments, writer: writer)
-        }
         if arguments.contains("--summarize-report") {
             return try runReportSummary(arguments: arguments, writer: writer)
         }
@@ -355,16 +352,6 @@ public enum DRCCLI {
         let options = try DRCCapabilityCLIOptions(arguments: arguments)
         let snapshot = DRCCapabilitySnapshotProvider().snapshot()
         try emitCapabilities(snapshot, json: options.emitJSON, writer: writer)
-        return writer.result(exitCode: 0)
-    }
-
-    private static func runRepairHints(
-        arguments: [String],
-        writer: DRCCLIOutputWriter
-    ) throws -> DRCCLIInvocationResult {
-        let options = try DRCRepairHintsCLIOptions(arguments: arguments)
-        let report = try DRCRepairHintBuilder().build(reportURL: options.reportURL)
-        try emitRepairHints(report, options: options, writer: writer)
         return writer.result(exitCode: 0)
     }
 
@@ -777,24 +764,6 @@ public enum DRCCLI {
         writer.writeStandardOutputLine("corpus=\(snapshot.corpus.committedSpecPath)")
     }
 
-    private static func emitRepairHints(
-        _ report: DRCRepairHintReport,
-        options: DRCRepairHintsCLIOptions,
-        writer: DRCCLIOutputWriter
-    ) throws {
-        if options.emitJSON {
-            try emit(output: report, json: true, writer: writer)
-            return
-        }
-        writer.writeStandardOutputLine("status=\(report.status)")
-        writer.writeStandardOutputLine("report=\(options.reportURL.path(percentEncoded: false))")
-        writer.writeStandardOutputLine("active_diagnostics=\(report.activeDiagnosticCount)")
-        writer.writeStandardOutputLine("hints=\(report.hintCount)")
-        if !report.unsupportedDiagnosticIndexes.isEmpty {
-            writer.writeStandardOutputLine("unsupported_diagnostics=\(report.unsupportedDiagnosticIndexes.map(String.init).joined(separator: ","))")
-        }
-    }
-
     private static func emitReportSummary(
         _ report: DRCRunSummaryReport,
         options: DRCReportSummaryCLIOptions,
@@ -854,7 +823,6 @@ public enum DRCCLI {
         writer.writeStandardOutputLine("status=packet-produced")
         writer.writeStandardOutputLine("packet_id=\(packet.packetID)")
         writer.writeStandardOutputLine("diagnostics=\(packet.diagnostics.count)")
-        writer.writeStandardOutputLine("decision_hints=\(packet.decisionHints.count)")
         if let outputURL = options.outputURL {
             writer.writeStandardOutputLine("packet=\(outputURL.path(percentEncoded: false))")
         }

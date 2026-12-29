@@ -329,7 +329,6 @@ extension DRCCLIOptionsTests {
         #expect(magic.maturity == "independent-reference-adapter")
 
         #expect(snapshot.artifacts.contains { $0.artifactID == "drc-summary" })
-        #expect(snapshot.artifacts.contains { $0.artifactID == "drc-repair-hints" })
         #expect(snapshot.artifacts.contains { $0.artifactID == "signoff-foundry-deck-semantics" })
         #expect(snapshot.artifacts.contains { $0.artifactID == "drc-foundry-rule-import-report" })
         #expect(snapshot.artifacts.contains { $0.artifactID == "drc-corpus-coverage-audit" })
@@ -356,8 +355,6 @@ extension DRCCLIOptionsTests {
         #expect(manifestContract.verdictFields.contains("diagnosticSummary"))
         #expect(snapshot.agentContracts.contains { $0.contains("typed request/result") })
         #expect(snapshot.agentContracts.contains { $0.contains("--audit-corpus-coverage") })
-        #expect(snapshot.agentContracts.contains { $0.contains("typed repair hints") })
-        #expect(snapshot.agentContracts.contains { $0.contains("backend-provided repair geometry") })
         #expect(snapshot.agentContracts.contains { $0.contains("--foundry-deck-semantics") })
         #expect(snapshot.agentContracts.contains { $0.contains("--import-magic-rules") })
         #expect(snapshot.agentContracts.contains { $0.contains("--inspect-magic-rule-import-catalog") })
@@ -406,7 +403,7 @@ extension DRCCLIOptionsTests {
         #expect(snapshot.artifacts.allSatisfy { !$0.artifactID.isEmpty && !$0.consumer.isEmpty })
     }
 
-    @Test func actionDomainCLIEmitsDecodablePlannerContract() async throws {
+    @Test func actionDomainCLIEmitsDecodableOperationContract() async throws {
         let invocation = await DRCCLI.invoke(arguments: ["--action-domain", "--json"])
 
         #expect(invocation.exitCode == 0)
@@ -421,7 +418,6 @@ extension DRCCLIOptionsTests {
 
         let operationIDs = Set(snapshot.operations.map(\.operationID))
         #expect(operationIDs.contains("drc.run-native"))
-        #expect(operationIDs.contains("drc.export-repair-hints"))
         #expect(operationIDs.contains("drc.assess-corpus"))
         #expect(operationIDs.contains("drc.import-foundry-rule-seed"))
         #expect(operationIDs.contains("drc.assess-native-antenna"))
@@ -453,16 +449,6 @@ extension DRCCLIOptionsTests {
             "import-coverage",
             "artifact-integrity",
         ])
-    }
-
-    @Test func repairHintsOptionsParseJSONFlag() throws {
-        let options = try DRCRepairHintsCLIOptions(arguments: [
-            "--repair-hints-from-report", "/tmp/drc-report.json",
-            "--json",
-        ])
-
-        #expect(options.reportURL.path(percentEncoded: false) == "/tmp/drc-report.json")
-        #expect(options.emitJSON)
     }
 
     @Test func foundryDeckSemanticsCLIPassesWithMagicDeckOnly() async throws {
@@ -1196,7 +1182,7 @@ extension DRCCLIOptionsTests {
         #expect(rule?.layer.purpose == "marker")
     }
 
-    @Test func actionDomainExporterDescribesDRCPlanningOperations() throws {
+    @Test func actionDomainExporterDescribesExecutableDRCOperations() throws {
         let snapshot = DRCActionDomainExporter().snapshot()
 
         #expect(snapshot.schemaVersion == 1)
@@ -1208,17 +1194,14 @@ extension DRCCLIOptionsTests {
         #expect(operationIDs.contains("drc.inspect-foundry-deck-semantics"))
         #expect(operationIDs.contains("drc.import-foundry-rule-seed"))
         #expect(operationIDs.contains("drc.assess-native-antenna"))
-        #expect(operationIDs.contains("drc.export-repair-hints"))
         #expect(operationIDs.contains("drc.assess-corpus"))
         #expect(operationIDs.contains("drc.audit-corpus-coverage"))
         #expect(operationIDs.contains("drc.export-corpus-observations"))
         #expect(operationIDs.contains("drc.export-evidence-packet"))
-        #expect(operationIDs.contains("drc.waiver-review"))
-        #expect(!operationIDs.contains("drc.diagnostic-to-repair-objective"))
 
         let run = try #require(snapshot.operations.first { $0.operationID == "drc.run-native" })
         #expect(run.maturity == "implemented")
-        #expect(run.producedArtifacts.contains("drc-summary"))
+        #expect(run.producedArtifacts == ["drc-report", "drc-artifact-manifest"])
         #expect(run.verificationGates.contains("drc-artifacts"))
         #expect(run.effects.contains("composite-enclosure-coverage-evaluated"))
 

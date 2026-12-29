@@ -36,7 +36,6 @@ public struct DRCArtifactStore: Sendable {
                 request: executionResult.request,
                 result: executionResult.result,
                 waiverReport: executionResult.waiverReport,
-                repairHintGeometry: executionResult.repairHintGeometry,
                 reportURL: reportURL,
                 artifactManifestURL: manifestURL,
                 artifactRunID: runID,

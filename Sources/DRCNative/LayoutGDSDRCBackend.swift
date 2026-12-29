@@ -58,7 +58,6 @@ public struct LayoutGDSDRCBackend: DRCCancellableBackend {
         return DRCExecutionResult(
             request: request,
             result: result,
-            repairHintGeometry: Self.repairHintGeometry(from: input.topCell),
             provenance: try DRCExecutionProvenance.make(
                 request: request,
                 result: result,
@@ -229,7 +228,6 @@ public struct LayoutGDSDRCBackend: DRCCancellableBackend {
             relatedViaIDs: violation.viaIDs.map(\.uuidString),
             relatedPinIDs: violation.pinIDs.map(\.uuidString),
             relatedNetIDs: violation.netIDs.map(\.uuidString),
-            suggestedFix: violation.suggestedFix,
             rawLine: "\(violation.kind.rawValue) @ (\(violation.region.origin.x), \(violation.region.origin.y)) \(violation.region.size.width)x\(violation.region.size.height)"
         )
     }
@@ -282,25 +280,6 @@ public struct LayoutGDSDRCBackend: DRCCancellableBackend {
                 driverScriptPath: "not-applicable",
                 timeoutSeconds: request.options.timeoutSeconds
             )
-        )
-    }
-
-    private static func repairHintGeometry(from cell: LayoutCell) -> DRCRepairHintGeometryContext {
-        DRCRepairHintGeometryContext(
-            source: "standard-layout",
-            topCell: cell.name,
-            rectangles: cell.shapes.map { shape in
-                let bounds = LayoutGeometryAnalysis.boundingBox(for: shape.geometry)
-                return DRCRepairHintGeometryRectangle(
-                    id: shape.id.uuidString,
-                    layer: "\(shape.layer.name):\(shape.layer.purpose)",
-                    netID: shape.netID?.uuidString,
-                    xMin: bounds.minX,
-                    yMin: bounds.minY,
-                    xMax: bounds.maxX,
-                    yMax: bounds.maxY
-                )
-            }
         )
     }
 

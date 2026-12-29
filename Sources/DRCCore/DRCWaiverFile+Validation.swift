@@ -11,7 +11,7 @@ public extension DRCWaiverFile {
                 waiverID: nil,
                 fieldPath: "schemaVersion",
                 message: "DRC waiver file schemaVersion \(schemaVersion) is not supported.",
-                suggestedActions: ["regenerate_drc_waiver_file"]
+                suggestedActions: ["provide_supported_drc_waiver_schema_version"]
             ))
         }
 
@@ -118,11 +118,7 @@ public extension DRCWaiver {
                 waiverID: normalizedID.isEmpty ? nil : normalizedID,
                 fieldPath: fieldPathPrefix,
                 message: "DRC waiver must include at least one scope selector.",
-                suggestedActions: [
-                    "add_drc_waiver_rule_selector",
-                    "add_drc_waiver_layer_selector",
-                    "add_drc_waiver_shape_selector",
-                ]
+                suggestedActions: ["provide_drc_waiver_scope_selector"]
             ))
         }
         return issues
@@ -148,7 +144,7 @@ public extension DRCWaiver {
             waiverID: normalizedID.isEmpty ? nil : normalizedID,
             fieldPath: fieldPath,
             message: "DRC waiver selector \(fieldPath) must not be empty when present.",
-            suggestedActions: ["remove_empty_drc_waiver_selector", "replace_with_specific_drc_waiver_selector"]
+            suggestedActions: ["remove_empty_drc_waiver_selector"]
         ))
     }
 }

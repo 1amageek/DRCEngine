@@ -7,7 +7,6 @@ public struct DRCActionDomainExporter: Sendable {
             ownerPackages: ["DRCEngine"],
             operations: [
                 runNativeDRCOperation(),
-                exportRepairHintsOperation(),
                 inspectFoundryDeckSemanticsOperation(),
                 importFoundryRuleSeedOperation(),
                 assessNativeAntennaOperation(),
@@ -15,7 +14,6 @@ public struct DRCActionDomainExporter: Sendable {
                 auditCorpusCoverageOperation(),
                 exportEvidenceOperation(),
                 exportEvidencePacketOperation(),
-                waiverReviewOperation(),
             ]
         )
     }
@@ -32,21 +30,8 @@ public struct DRCActionDomainExporter: Sendable {
                 "composite-enclosure-coverage-evaluated",
                 "drc-artifact-manifest-written",
             ],
-            producedArtifacts: ["drc-report", "drc-artifact-manifest", "drc-summary"],
-            verificationGates: ["tool-eligibility", "artifact-integrity", "drc-artifacts"],
-            reversible: true
-        )
-    }
-
-    private func exportRepairHintsOperation() -> DRCActionDomainOperation {
-        DRCActionDomainOperation(
-            operationID: "drc.export-repair-hints",
-            maturity: "implemented",
-            inputRefs: ["drc-report"],
-            preconditions: ["drc-report-readable", "active-diagnostics-present"],
-            effects: ["drc-repair-hints-produced"],
-            producedArtifacts: ["drc-repair-hints"],
-            verificationGates: ["native-drc", "artifact-integrity"],
+            producedArtifacts: ["drc-report", "drc-artifact-manifest"],
+            verificationGates: ["artifact-integrity", "drc-artifacts"],
             reversible: true
         )
     }
@@ -135,22 +120,9 @@ public struct DRCActionDomainExporter: Sendable {
             maturity: "implemented",
             inputRefs: ["drc-corpus-report"],
             preconditions: ["corpus-report-readable"],
-            effects: ["agent-readable-drc-evidence-packet-produced"],
+            effects: ["drc-evidence-packet-produced"],
             producedArtifacts: ["drc-evidence-packet"],
             verificationGates: ["corpus-readiness", "diagnostic-grounding", "artifact-integrity"],
-            reversible: true
-        )
-    }
-
-    private func waiverReviewOperation() -> DRCActionDomainOperation {
-        DRCActionDomainOperation(
-            operationID: "drc.waiver-review",
-            maturity: "implemented",
-            inputRefs: ["drc-diagnostics", "waiver-policy"],
-            preconditions: ["waiver-policy-readable", "diagnostic-rule-id-present"],
-            effects: ["waiver-report-produced", "active-error-count-updated"],
-            producedArtifacts: ["drc-waiver-report", "drc-summary"],
-            verificationGates: ["approval-gate", "artifact-integrity"],
             reversible: true
         )
     }

@@ -171,7 +171,7 @@ struct DRCCorpusEvidenceRetentionTests {
         #expect(packet.readiness.contains {
             $0.component == "drc-oracle-comparison"
                 && $0.status == .blocked
-                && $0.suggestedActions.contains("inspect_oracle_backend_readiness")
+                && $0.reason.contains("blocked before agreement could be evaluated")
         })
         #expect(packet.confidence.level == .medium)
         #expect(packet.coverageTags == ["diagnostic.rule-id", "drc.width", "external.oracle"])
@@ -192,19 +192,13 @@ struct DRCCorpusEvidenceRetentionTests {
         })
         #expect(readinessDiagnostic.category == "oracle_readiness")
         #expect(Set(readinessDiagnostic.artifactIDs) == retainedArtifactIDs)
-        #expect(readinessDiagnostic.suggestedActions == [
-            "inspect_oracle_backend_readiness",
-            "inspect_oracle_backend_logs",
-        ])
+        #expect(readinessDiagnostic.suggestedActions.isEmpty)
         let executionDiagnostic = try #require(packet.diagnostics.first {
             $0.diagnosticID == "\(result.caseID):oracle-execution"
         })
         #expect(executionDiagnostic.category == "oracle_execution")
         #expect(Set(executionDiagnostic.artifactIDs) == retainedArtifactIDs)
         #expect(executionDiagnostic.message.contains("Unsupported DRC backend: missing-oracle"))
-        let oracleHint = try #require(packet.decisionHints.first { $0.hintID == "drc:oracle_readiness" })
-        #expect(oracleHint.priority == .high)
-        #expect(oracleHint.diagnosticIDs.contains("\(result.caseID):oracle-readiness"))
         let normalizedView = try #require(packet.normalizedViews.first { $0.viewID == "drc-corpus-summary" })
         #expect(normalizedView.summaryCounts["oracleReadinessBlockedCaseCount"] == 1)
         #expect(normalizedView.summaryCounts["oracleExecutionFailedCaseCount"] == 1)

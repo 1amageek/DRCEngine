@@ -97,7 +97,7 @@ extension DRCCLIOptionsTests {
             )]
         ))
         let projection = try JSONDecoder().decode(PolicyProjection.self, from: data)
-        #expect(projection.schemaVersion == 2)
+        #expect(projection.schemaVersion == 3)
         #expect(!projection.requirePassingAssessment)
     }
 
@@ -136,8 +136,10 @@ extension DRCCLIOptionsTests {
         #expect(missingIDs.contains("oracle-readiness"))
         #expect(missingIDs.contains("magic-oracle-baseline"))
         #expect(missingIDs.contains("sky130-standard-layout-oracle"))
-        #expect(audit.suggestedActions.contains { $0.actionID == "fix_drc_magic_input_technology_mapping" })
-        #expect(audit.suggestedActions.contains { $0.actionID == "retain_sky130_magic_gds_cases" })
+        let sky130Oracle = try #require(audit.missingRequirements.first {
+            $0.requirementID == "sky130-standard-layout-oracle"
+        })
+        #expect(!sky130Oracle.missingCoverageTags.isEmpty)
 
         let widthFamily = try #require(audit.coverageFamilies.first { $0.familyID == "drc.width" })
         #expect(widthFamily.observedCoverageTags.contains("drc.width"))
@@ -152,21 +154,23 @@ extension DRCCLIOptionsTests {
         #expect(spacingFamily.observedCaseCount == 0)
     }
 
-    @Test func magicOraclePolicySuggestedActionsDoNotPointToNativeCaseRepair() throws {
+    @Test func magicOraclePolicyNamesRequiredCoverageOnly() throws {
         let policy = DRCCorpusCoverageAuditPolicy.magicFoundryExpansion
-        let actionIDs = Set(policy.requirements.flatMap(\.suggestedActions))
+        let requirementIDs = Set(policy.requirements.map(\.requirementID))
 
-        #expect(!actionIDs.contains { $0.hasPrefix("add_magic_native_") })
-        #expect(actionIDs.contains("add_magic_readable_via2_spacing_cases"))
-        #expect(actionIDs.contains("add_magic_readable_via3_spacing_cases"))
-        #expect(actionIDs.contains("add_magic_readable_via4_spacing_cases"))
-        #expect(actionIDs.contains("add_magic_readable_via4_metal5_enclosure_cases"))
+        #expect(requirementIDs.contains("magic-via2-spacing-oracle"))
+        #expect(requirementIDs.contains("magic-via3-spacing-oracle"))
+        #expect(requirementIDs.contains("magic-via4-spacing-oracle"))
+        #expect(requirementIDs.contains("magic-via4-metal5-enclosure-oracle"))
+        #expect(policy.requirements.allSatisfy { !$0.requiredCoverageTags.isEmpty })
+        let encoded = String(decoding: try JSONEncoder().encode(policy), as: UTF8.self)
+        #expect(!encoded.contains("suggestedActions"))
     }
 
     @Test func corpusCoverageAuditRejectsMissingCoverageFamilies() {
         let incompleteJSON = """
         {
-          "schemaVersion": 1,
+          "schemaVersion": 2,
           "auditID": "incomplete-drc-audit",
           "status": "satisfied",
           "policyID": "incomplete-policy",
@@ -189,8 +193,7 @@ extension DRCCLIOptionsTests {
             "coveredRequiredCoverageTagCount": 1
           },
           "observedCoverageTags": ["drc.width"],
-          "missingRequirements": [],
-          "suggestedActions": []
+          "missingRequirements": []
         }
         """
 
@@ -214,8 +217,7 @@ extension DRCCLIOptionsTests {
                     requirementID: "width-diagnostics",
                     title: "Width diagnostics",
                     requiredCoverageTags: ["diagnostic.rule-id", "drc.width"],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_width_drc_cases"]
+                    minimumCaseCount: 2
                 ),
             ]
         ), to: policyURL)
@@ -392,7 +394,7 @@ extension DRCCLIOptionsTests {
         #expect(audit.summary.reportAgeSeconds == 172_800)
         #expect(audit.missingRequirements.contains {
             $0.requirementID == "retained-report-freshness"
-                && $0.suggestedActions == ["rerun_drc_corpus_and_retain_report"]
+                && $0.observedCaseCount == 172_800
         })
     }
 
@@ -462,7 +464,7 @@ extension DRCCLIOptionsTests {
         #expect(audit.summary.oracleReadinessBlockedCaseCount == 1)
         #expect(audit.missingRequirements.contains {
             $0.requirementID == "oracle-readiness"
-                && $0.suggestedActions.contains("inspect_drc_oracle_readiness")
+                && $0.observedCaseCount < $0.requiredCaseCount
         })
     }
 
@@ -562,14 +564,6 @@ extension DRCCLIOptionsTests {
                     missingCoverageTags: ["drc.width"],
                     observedCaseCount: -1,
                     requiredCaseCount: 1,
-                    reason: "",
-                    suggestedActions: ["add_width_case"]
-                ),
-            ],
-            suggestedActions: [
-                DRCCorpusCoverageAudit.SuggestedAction(
-                    actionID: "add_width_case",
-                    requirementID: "unknown-requirement",
                     reason: ""
                 ),
             ]
@@ -589,8 +583,7 @@ extension DRCCLIOptionsTests {
         #expect(codes.contains("drc_corpus_coverage_audit_missing_requirement_count_mismatch"))
         #expect(codes.contains("drc_corpus_coverage_audit_observed_tag_count_mismatch"))
         #expect(codes.contains("drc_corpus_coverage_audit_tag_both_covered_and_missing"))
-        #expect(codes.contains("drc_corpus_coverage_audit_dangling_suggested_action_requirement"))
-        #expect(issues.allSatisfy { !$0.fieldPath.isEmpty && !$0.suggestedActions.isEmpty })
+        #expect(issues.allSatisfy { !$0.fieldPath.isEmpty && !$0.message.isEmpty })
     }
 
     @Test func corpusCoverageAuditCLIRejectsInconsistentRetainedSummary() async throws {
@@ -727,10 +720,7 @@ extension DRCCLIOptionsTests {
         #expect(packet.normalizedViews.contains {
             $0.summaryCounts["assessmentFindingCount"] == report.assessment.findings.count
         })
-        #expect(packet.decisionHints.contains {
-            $0.hintID == "drc:rule_set_mismatch"
-                && $0.suggestedActions.contains("inspect_expected_rule_ids")
-        })
+        #expect(packet.diagnostics.allSatisfy { $0.suggestedActions.isEmpty })
         #expect(packet.confidence.level == .medium)
         #expect(packet.validateIntegrity().isEmpty)
     }
@@ -798,15 +788,7 @@ extension DRCCLIOptionsTests {
                 reason: "invalid",
                 evidenceCount: -1,
                 limitationCount: -1
-            ),
-            decisionHints: [
-                DRCEvidenceDecisionHint(
-                    hintID: "hint-a",
-                    priority: .high,
-                    summary: "hint",
-                    diagnosticIDs: ["missing-diagnostic"]
-                ),
-            ]
+            )
         )
 
         let issues = packet.validateIntegrity()
@@ -818,10 +800,9 @@ extension DRCCLIOptionsTests {
         #expect(codes.contains("drc_evidence_artifact_path_has_relative_component"))
         #expect(codes.contains("drc_evidence_dangling_artifact_reference"))
         #expect(codes.contains("drc_evidence_non_finite_metric_value"))
-        #expect(codes.contains("drc_evidence_dangling_diagnostic_reference"))
         #expect(codes.contains("drc_evidence_negative_confidence_evidence_count"))
         #expect(codes.contains("drc_evidence_negative_confidence_limitation_count"))
-        #expect(issues.allSatisfy { !$0.fieldPath.isEmpty && !$0.suggestedActions.isEmpty })
+        #expect(issues.allSatisfy { !$0.fieldPath.isEmpty && !$0.message.isEmpty })
     }
 
     @Test func corpusEvidencePacketQuarantinesArtifactPathsOutsideAllowedRoot() throws {
@@ -864,12 +845,10 @@ extension DRCCLIOptionsTests {
         #expect(packet.diagnostics.contains {
             $0.diagnosticID == "case-a:manifestPath-artifact-integrity"
                 && $0.category == "artifact_integrity"
+                && $0.suggestedActions == ["correct_drc_corpus_artifact_path"]
         })
         #expect(packet.readiness.contains {
             $0.component == "drc-evidence-artifacts" && $0.status == .blocked
-        })
-        #expect(packet.decisionHints.contains {
-            $0.hintID == "drc:artifact_integrity" && $0.priority == .high
         })
         #expect(packet.confidence.level == .low)
     }
@@ -952,7 +931,7 @@ extension DRCCLIOptionsTests {
         )
         #expect(packet.packetID == "drc-evidence-release")
         #expect(packet.diagnostics.contains { $0.category == "rule_set_mismatch" })
-        #expect(packet.decisionHints.contains { $0.hintID == "drc:oracle_readiness" })
+        #expect(packet.diagnostics.contains { $0.category == "oracle_readiness" })
         #expect(packet.validateIntegrity().isEmpty)
     }
 

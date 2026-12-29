@@ -4,7 +4,7 @@ public enum DRCCorpusCoverageAuditStatus: String, Sendable, Hashable, Codable {
 }
 
 public struct DRCCorpusCoverageAudit: Sendable, Hashable, Codable {
-    public static let currentSchemaVersion = 1
+    public static let currentSchemaVersion = 2
 
     public let schemaVersion: Int
     public let auditID: String
@@ -15,7 +15,6 @@ public struct DRCCorpusCoverageAudit: Sendable, Hashable, Codable {
     public let observedCoverageTags: [String]
     public let coverageFamilies: [CoverageFamilySummary]
     public let missingRequirements: [MissingRequirement]
-    public let suggestedActions: [SuggestedAction]
 
     public init(
         schemaVersion: Int = DRCCorpusCoverageAudit.currentSchemaVersion,
@@ -26,8 +25,7 @@ public struct DRCCorpusCoverageAudit: Sendable, Hashable, Codable {
         summary: Summary,
         observedCoverageTags: [String],
         coverageFamilies: [CoverageFamilySummary] = [],
-        missingRequirements: [MissingRequirement] = [],
-        suggestedActions: [SuggestedAction] = []
+        missingRequirements: [MissingRequirement] = []
     ) {
         self.schemaVersion = schemaVersion
         self.auditID = auditID
@@ -42,9 +40,6 @@ public struct DRCCorpusCoverageAudit: Sendable, Hashable, Codable {
         self.missingRequirements = missingRequirements.sorted { lhs, rhs in
             lhs.requirementID < rhs.requirementID
         }
-        self.suggestedActions = suggestedActions.sorted { lhs, rhs in
-            lhs.actionID < rhs.actionID
-        }
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -57,7 +52,6 @@ public struct DRCCorpusCoverageAudit: Sendable, Hashable, Codable {
         case observedCoverageTags
         case coverageFamilies
         case missingRequirements
-        case suggestedActions
     }
 
     public init(from decoder: Decoder) throws {
@@ -79,8 +73,7 @@ public struct DRCCorpusCoverageAudit: Sendable, Hashable, Codable {
             summary: try container.decode(Summary.self, forKey: .summary),
             observedCoverageTags: try container.decode([String].self, forKey: .observedCoverageTags),
             coverageFamilies: try container.decode([CoverageFamilySummary].self, forKey: .coverageFamilies),
-            missingRequirements: try container.decode([MissingRequirement].self, forKey: .missingRequirements),
-            suggestedActions: try container.decode([SuggestedAction].self, forKey: .suggestedActions)
+            missingRequirements: try container.decode([MissingRequirement].self, forKey: .missingRequirements)
         )
     }
 
@@ -193,7 +186,6 @@ public struct DRCCorpusCoverageAudit: Sendable, Hashable, Codable {
         public let observedCaseCount: Int
         public let requiredCaseCount: Int
         public let reason: String
-        public let suggestedActions: [String]
 
         public init(
             requirementID: String,
@@ -201,27 +193,13 @@ public struct DRCCorpusCoverageAudit: Sendable, Hashable, Codable {
             missingCoverageTags: [String],
             observedCaseCount: Int,
             requiredCaseCount: Int,
-            reason: String,
-            suggestedActions: [String]
+            reason: String
         ) {
             self.requirementID = requirementID
             self.title = title
             self.missingCoverageTags = Array(Set(missingCoverageTags.filter { !$0.isEmpty })).sorted()
             self.observedCaseCount = observedCaseCount
             self.requiredCaseCount = requiredCaseCount
-            self.reason = reason
-            self.suggestedActions = Array(Set(suggestedActions.filter { !$0.isEmpty })).sorted()
-        }
-    }
-
-    public struct SuggestedAction: Sendable, Hashable, Codable {
-        public let actionID: String
-        public let requirementID: String
-        public let reason: String
-
-        public init(actionID: String, requirementID: String, reason: String) {
-            self.actionID = actionID
-            self.requirementID = requirementID
             self.reason = reason
         }
     }

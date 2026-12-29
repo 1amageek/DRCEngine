@@ -47,7 +47,6 @@ extension NativeDRCBackend {
                 region: region,
                 relatedShapeIDs: relatedShapeIDs,
                 relatedNetIDs: relatedEnclosureNetIDs(enclosed: enclosed, enclosing: relatedEnclosingRectangles),
-                suggestedFix: "Expand the union of \(rule.layer) geometry around \(enclosedLayer) to at least \(rule.value) \(unit) on every side.",
                 rawLine: "MIN_ENCLOSURE layer=\(rule.layer) enclosedLayer=\(enclosedLayer) mode=union id=\(enclosed.id)"
             )
         }
@@ -194,7 +193,6 @@ extension NativeDRCBackend {
                 region: region,
                 relatedShapeIDs: relatedShapeIDs,
                 relatedNetIDs: relatedNetIDs,
-                suggestedFix: "Extend \(rule.layer) \(direction.rawValue)ly beyond \(enclosedLayer) by at least \(rule.value) \(unit).",
                 rawLine: "MIN_EXTENSION layer=\(rule.layer) enclosedLayer=\(enclosedLayer) direction=\(direction.rawValue) id=\(enclosed.id)"
             )
         }
@@ -357,7 +355,6 @@ extension NativeDRCBackend {
             relatedShapeIDs: violation.relatedShapeIDs,
             relatedViaIDs: violation.relatedViaIDs,
             relatedNetIDs: violation.relatedNetIDs,
-            suggestedFix: "Add \(context.requiredCutCount - violation.openingCount) \(rule.layer) cut(s) for \(violation.fixSubject) or relax the minimum cut rule.",
             rawLine: "MIN_CUT layer=\(rule.layer) lowerLayer=\(context.lowerLayer) upperLayer=\(context.upperLayer) net=\(violation.rawNetValue) cuts=\(violation.relatedViaIDs.joined(separator: ","))"
         )
     }

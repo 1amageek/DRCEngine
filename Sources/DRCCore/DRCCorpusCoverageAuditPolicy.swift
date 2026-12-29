@@ -1,5 +1,5 @@
 public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
-    public static let currentSchemaVersion = 2
+    public static let currentSchemaVersion = 3
 
     public let schemaVersion: Int
     public let policyID: String
@@ -98,8 +98,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                 Requirement(
                     requirementID: "magic-oracle-baseline",
                     title: "Magic oracle baseline",
-                    requiredCoverageTags: ["external.magic", "layout.gds"],
-                    suggestedActions: ["retain_magic_external_oracle_lane"]
+                    requiredCoverageTags: ["external.magic", "layout.gds"]
                 ),
                 Requirement(
                     requirementID: "magic-cut-count-oracle",
@@ -111,8 +110,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "external.magic",
                         "layout.gds",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_cut_count_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-width-oracle",
@@ -124,8 +122,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_width_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-spacing-oracle",
@@ -137,8 +134,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-area-oracle",
@@ -150,8 +146,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_area_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-angle-oracle",
@@ -163,8 +158,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_angle_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-wide-spacing-oracle",
@@ -177,8 +171,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_wide_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-large-attached-spacing-oracle",
@@ -191,8 +184,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_large_attached_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-enclosure-oracle",
@@ -204,8 +196,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_enclosure_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-contact-width-oracle",
@@ -219,8 +210,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_contact_width_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-contact-spacing-oracle",
@@ -234,8 +224,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_contact_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via1-width-oracle",
@@ -250,8 +239,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via1_width_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via1-spacing-oracle",
@@ -266,8 +254,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via1_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via1-metal1-enclosure-oracle",
@@ -282,8 +269,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via1_metal1_enclosure_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via1-metal2-enclosure-oracle",
@@ -298,8 +284,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via1_metal2_enclosure_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal2-width-oracle",
@@ -312,8 +297,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal2_width_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal2-spacing-oracle",
@@ -326,8 +310,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal2_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal2-wide-spacing-oracle",
@@ -341,8 +324,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal2_wide_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal2-large-attached-spacing-oracle",
@@ -356,8 +338,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal2_large_attached_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal2-area-oracle",
@@ -370,8 +351,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal2_area_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal2-angle-oracle",
@@ -384,8 +364,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal2_angle_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via2-width-oracle",
@@ -400,8 +379,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via2_width_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via2-spacing-oracle",
@@ -415,8 +393,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "external.magic",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via2_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via2-metal2-enclosure-oracle",
@@ -431,8 +408,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via2_metal2_enclosure_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via2-metal3-enclosure-oracle",
@@ -447,8 +423,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via2_metal3_enclosure_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal3-width-oracle",
@@ -461,8 +436,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal3_width_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal3-spacing-oracle",
@@ -475,8 +449,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal3_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal3-wide-spacing-oracle",
@@ -490,8 +463,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal3_wide_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal3-large-attached-spacing-oracle",
@@ -505,8 +477,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal3_large_attached_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal3-area-oracle",
@@ -519,8 +490,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal3_area_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal3-angle-oracle",
@@ -533,8 +503,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal3_angle_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via3-width-oracle",
@@ -549,8 +518,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via3_width_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via3-spacing-oracle",
@@ -564,8 +532,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "external.magic",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via3_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via3-metal3-enclosure-oracle",
@@ -580,8 +547,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via3_metal3_enclosure_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via3-metal4-enclosure-oracle",
@@ -596,8 +562,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via3_metal4_enclosure_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via4-width-oracle",
@@ -612,8 +577,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via4_width_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via4-spacing-oracle",
@@ -629,8 +593,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.magic",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via4_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-via4-metal5-enclosure-oracle",
@@ -645,8 +608,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.magic",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_via4_metal5_enclosure_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal4-width-oracle",
@@ -659,8 +621,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal4_width_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal4-spacing-oracle",
@@ -673,8 +634,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal4_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal4-wide-spacing-oracle",
@@ -688,8 +648,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal4_wide_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal4-large-attached-spacing-oracle",
@@ -703,8 +662,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal4_large_attached_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal4-area-oracle",
@@ -717,8 +675,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal4_area_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal4-angle-oracle",
@@ -731,8 +688,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal4_angle_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal5-width-oracle",
@@ -745,8 +701,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal5_width_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal5-spacing-oracle",
@@ -759,8 +714,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal5_spacing_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal5-area-oracle",
@@ -773,8 +727,7 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal5_area_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "magic-metal5-angle-oracle",
@@ -787,20 +740,17 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                         "layout.gds",
                         "sky130",
                     ],
-                    minimumCaseCount: 2,
-                    suggestedActions: ["add_magic_readable_metal5_angle_cases"]
+                    minimumCaseCount: 2
                 ),
                 Requirement(
                     requirementID: "sky130-standard-layout-oracle",
                     title: "Sky130 standard layout oracle coverage",
-                    requiredCoverageTags: ["external.magic", "layout.gds", "sky130"],
-                    suggestedActions: ["retain_sky130_magic_gds_cases"]
+                    requiredCoverageTags: ["external.magic", "layout.gds", "sky130"]
                 ),
                 Requirement(
                     requirementID: "native-gds-standard-input",
                     title: "Native GDS standard-input coverage",
-                    requiredCoverageTags: ["drc.input.gds", "drc.tech.layer-map"],
-                    suggestedActions: ["retain_native_gds_standard_input_cases"]
+                    requiredCoverageTags: ["drc.input.gds", "drc.tech.layer-map"]
                 ),
             ]
         )
@@ -922,7 +872,6 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
         public let title: String
         public let requiredCoverageTags: [String]
         public let minimumCaseCount: Int
-        public let suggestedActions: [String]
 
         public enum ValidationError: Error, Sendable, Hashable {
             case emptyRequirementID
@@ -948,14 +897,12 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
             requirementID: String,
             title: String,
             requiredCoverageTags: [String],
-            minimumCaseCount: Int = 1,
-            suggestedActions: [String] = []
+            minimumCaseCount: Int = 1
         ) {
             self.requirementID = requirementID
             self.title = title
             self.requiredCoverageTags = Self.normalized(requiredCoverageTags)
             self.minimumCaseCount = minimumCaseCount
-            self.suggestedActions = Self.normalized(suggestedActions)
         }
 
         public var validationErrors: [ValidationError] {
@@ -980,7 +927,6 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
             case title
             case requiredCoverageTags
             case minimumCaseCount
-            case suggestedActions
         }
 
         public init(from decoder: Decoder) throws {
@@ -999,10 +945,6 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
                     debugDescription: "Requirement minimumCaseCount must be one or greater."
                 )
             }
-            suggestedActions = Self.normalized(try container.decode(
-                [String].self,
-                forKey: .suggestedActions
-            ))
             guard !requirementID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 throw DecodingError.dataCorruptedError(
                     forKey: .requirementID,
@@ -1042,7 +984,6 @@ public struct DRCCorpusCoverageAuditPolicy: Sendable, Hashable, Codable {
             try container.encode(title, forKey: .title)
             try container.encode(requiredCoverageTags, forKey: .requiredCoverageTags)
             try container.encode(minimumCaseCount, forKey: .minimumCaseCount)
-            try container.encode(suggestedActions, forKey: .suggestedActions)
         }
 
         private static func normalized(_ values: [String]) -> [String] {

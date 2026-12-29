@@ -378,7 +378,6 @@ public struct NativeDRCBackend: DRCCancellableBackend {
         return DRCExecutionResult(
             request: request,
             result: result,
-            repairHintGeometry: repairHintGeometry(from: layout),
             provenance: try DRCExecutionProvenance.make(
                 request: request,
                 result: result,
@@ -412,25 +411,6 @@ public struct NativeDRCBackend: DRCCancellableBackend {
                 driverScriptPath: "not-applicable",
                 timeoutSeconds: timeoutSeconds
             )
-        )
-    }
-
-    private func repairHintGeometry(from layout: NativeDRCLayout) -> DRCRepairHintGeometryContext {
-        DRCRepairHintGeometryContext(
-            source: "native-json",
-            topCell: layout.topCell,
-            unit: layout.unit,
-            rectangles: layout.rectangles.map {
-                DRCRepairHintGeometryRectangle(
-                    id: $0.id,
-                    layer: $0.layer,
-                    netID: $0.netID,
-                    xMin: $0.xMin,
-                    yMin: $0.yMin,
-                    xMax: $0.xMax,
-                    yMax: $0.yMax
-                )
-            }
         )
     }
 

@@ -180,10 +180,6 @@ struct NativeDRCMinimumCutViolation: Sendable {
         conductorNetID.map { "Net \($0)" } ?? "Geometry"
     }
 
-    var fixSubject: String {
-        conductorNetID.map { "net \($0)" } ?? "the unlabeled \(lower.layer)/\(upper.layer) overlap"
-    }
-
     var rawNetValue: String {
         conductorNetID ?? "unlabeled"
     }

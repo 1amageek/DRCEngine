@@ -18,13 +18,13 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
             agentContracts: [
                 "CLI emits structured JSON for single-run, corpus assessment, coverage-audit, observations, foundry-deck semantic inventory, foundry-rule seed import, action-domain, and capability queries.",
                 "API exposes typed request/result, diagnostics, summary, manifest, corpus, coverage-audit, evidence, action-domain, and capability models.",
-                "Retained corpus reports can be audited through DRCCorpusCoverageAuditor and drcengine --audit-corpus-coverage to expose missing Magic oracle coverage, blocked readiness, duration-budget, and standard-input dimensions without prescribing a fixed repair flow.",
+                "Retained corpus reports can be audited through DRCCorpusCoverageAuditor and drcengine --audit-corpus-coverage to expose missing Magic oracle coverage, blocked readiness, duration-budget, and missing standard-input dimensions.",
                 "Foundry deck semantic inspection is exposed through drcengine --foundry-deck-semantics and the signoff-foundry-deck-semantics artifact contract.",
                 "Generic Magic DRC LayoutTech seed import is exposed through the MagicDRCLayoutTechImporter API and drcengine --import-magic-rules with either explicit --magic-tech plus one of --profile or --profile-resource, or a catalog selector via --catalog, --catalog-id, --pdk-id, --profile-id, and optional --pdk-root; all paths emit structured JSON provenance.",
                 "Installed foundry Magic DRC import is exposed through drcengine --import-foundry-magic-rules using signoff profile readiness plus an explicit or bundled Magic LayoutTech import profile; the same route can emit the provenance-bound NativeDRCAntennaArtifact with --native-antenna-out, and a retained independent comparison can be attached through --assess-native-antenna.",
                 "Magic rule import catalog readiness is inspectable before import through drcengine --inspect-magic-rule-import-catalog with explicit --catalog inputs or bounded --pdk-root discovery, producing a drc-magic-rule-import-catalog-inventory JSON artifact with required-file and bundled-profile-resource status.",
                 "Sky130 Magic DRC width, same-layer spacing, cross-layer spacing, area, notch, rect-only, angle, surround enclosure, same-layer widespacing, overhang extension, exact-overlap including one-of secondary layer sets, MiM derived-layer, Sky130 hole-empty cifmaxwidth rules, dependency-ordered templayer marker materialization for and/or/and-not/xor/grow/grow-min/shrink/bridge/close operations, non-hole cifmaxwidth forbidden-marker source contracts, and generic Magic-deck minimum-cut/cut-count source policies can be imported into a partial LayoutTechDatabase seed through the generic drcengine --import-magic-rules catalog/profile-resource path or drcengine --import-foundry-magic-rules with Magic types/aliases layer-expression expansion, source contact-stack connectivity, unique stack inference for cut/count source policy lines, derived via/contact definitions, derived minimum-cut seed rules, sourceCutLayerNames/sourceCutAliasCount, sourceContactStacks/sourceContactStackCount, sourceContactDefinitionIDs/sourceContactDefinitionCount, sourceExactOverlapRules/sourceExactOverlapRuleCount, sourceEnclosedHoleRules/sourceEnclosedHoleRuleCount evidence, sourceForbiddenMarkerRules/sourceForbiddenMarkerRuleCount evidence, sourceTempLayerDefinitions/sourceTempLayerOperationCounts evidence, sourceTempLayerMaterializedRuleIDs/sourceTempLayerMaterializedRuleCount evidence, sourceMinimumCutPolicies/sourceMinimumCutPolicyCount evidence, sourceAntennaRules/sourceAntennaRuleCount/sourceAntennaThicknesses evidence for Magic sidewall/surface declarations, and NativeDRCAntennaRuleFactory lowering through drcengine --native-antenna-out; LayoutSpacingRule records, LayoutDerivedLayerRule records, LayoutExactOverlapRule records, allowedAngleStepDegrees records, minEnclosedArea records, LayoutMinimumCutRule minimumCount records, and an auditable drc-foundry-rule-import-report.",
-                "Diagnostics carry rule, layer, measured/required values, region, related shape/net IDs, waiver state, and suggested fix fields.",
+                "Diagnostics carry rule, layer, measured/required values, region, related shape/net IDs, and waiver state.",
                 "native-gds uses exact-only geometry. A single isolated, strictly convex polygon can use a 45 or 90 degree angle-only deck. Non-rectilinear polygons with other active rules remain unsupported.",
                 "DRCRunSession and DRCCorpusRunSession expose actor-isolated lifecycle events, cooperative cancellation, terminal state, resumable corpus checkpoints, and shutdown that finishes their AsyncStreams.",
                 "DefaultDRCEngine validates top-cell, backend identity, timeout, and POSIX environment contracts before backend lookup or execution, enforces the timeout cooperatively for in-process backends, and persists the resolved backend identity into result and manifest artifacts.",
@@ -34,19 +34,13 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
                 "Native JSON inputs reject empty or duplicated rectangle/rule IDs, non-finite coordinates and parameters, and non-positive rectangle dimensions before physical rule evaluation; release-gated antenna runs additionally require NativeDRCAntennaMetadata completeness attestations and reject net-bearing antenna conductors without positive gate-area annotations.",
                 "Corpus report consumers validate schema, case counts, result identity, duration values, and duplicate case IDs before assessment or coverage audit; coverage audit may intentionally recompute a retained summary from case results.",
                 "Independent-correlation corpus evidence compares normalized diagnostic marker fingerprints (rule, kind, layer, region, and related IDs); independent-rule-correlation evidence compares backend-specific rule assertions without marker equivalence.",
-                "Saved DRC reports can be converted into typed repair hints for executable layout operations without log scraping.",
-                "Spacing and overlap diagnostics export translation repair hints with executable deltaX/deltaY vectors when backend-provided repair geometry is available, including native JSON and standard layout inputs.",
-                "Minimum-cut diagnostics export via repair hints with inferred viaDefinitionID, candidate position, existing/required/missing cut counts, and typed relatedViaIDs for existing cut references.",
                 "Native minimum-enclosure checks evaluate the union of same-layer rectangles so composite rectangular cover is judged as layout geometry rather than a single best rectangle.",
-                "Minimum enclosed-area diagnostics export fill-rectangle repair hints with explicit origin, size, area evidence, and native LVS verification gating.",
-                "Minimum-density diagnostics export fill-rectangle repair hints with explicit density-window geometry, measured/required density evidence, target fill area, and native LVS verification gating.",
                 "Corpus reports carry run/spec/parent-run provenance, case checkpoints, and completed-state semantics; assessment consumers recompute derived summary and assessment fields before applying policy.",
             ],
             openMilestones: [
                 "Broaden standard mask input lanes from deterministic clean/equivalence fixtures into larger foundry-oriented coverage.",
                 "Produce retained foundry-layout and independent-oracle correlation observations for the lowered Magic antenna contract so ToolQualification can evaluate its release scope; the native evaluator and source-to-rule lowering contract are implemented, but release evidence is still missing when those tools are unavailable.",
                 "Add larger benchmark suites with public PDK-derived rule decks and regression budgets.",
-                "Expand repair hint normalization beyond current width, spacing, overlap, notch, enclosed-area, minimum-density, split, and via-cut edits until every active diagnostic kind has a benchmarked executable layout operation.",
                 "Add external trust-root rotation and key IDs for multi-tenant release workflows.",
             ]
         )
@@ -60,7 +54,7 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
             requiresExternalTool: false,
             inputFormats: ["native-json"],
             requiredInputs: ["layout-json-with-rules", "top-cell"],
-            producedArtifacts: ["drc-report", "drc-artifact-manifest", "drc-summary"],
+            producedArtifacts: ["drc-report", "drc-artifact-manifest"],
             diagnosticKinds: diagnosticKinds(),
             coverageTags: [
                 "drc.clean",
@@ -102,7 +96,7 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
             requiresExternalTool: false,
             inputFormats: ["gds", "oasis", "cif", "dxf", "native-json", "layout-tech-json", "magic-layout"],
             requiredInputs: ["standard-layout-file", "technology-json", "top-cell"],
-            producedArtifacts: ["drc-report", "drc-artifact-manifest", "drc-summary"],
+            producedArtifacts: ["drc-report", "drc-artifact-manifest"],
             diagnosticKinds: nativeGDSDiagnosticKinds(),
             coverageTags: [
                 "drc.input.cif",
@@ -195,7 +189,7 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
                 artifactID: "drc-report",
                 format: "json",
                 producer: "DRCPersistence.DRCArtifactStore",
-                consumer: ["Agent", "Human review", "Xcircuite", "DesignFlowKernel"],
+                consumer: ["Agent", "Developer", "Xcircuite", "DesignFlowKernel"],
                 integrityEvidenceFields: ["path", "byteCount", "sha256"],
                 currentnessVerifier: "drc-artifact-manifest-record",
                 verdictFields: ["passed", "completed", "diagnosticSummary"]
@@ -213,7 +207,7 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
                 artifactID: "drc-summary",
                 format: "json",
                 producer: "DRCPersistence.DRCRunSummaryBuilder",
-                consumer: ["Agent planning", "Human review", "Xcircuite planning/problem generator"],
+                consumer: ["Agent", "Developer", "Xcircuite"],
                 integrityEvidenceFields: ["path", "byteCount", "sha256"],
                 currentnessVerifier: "summary-artifact-reference",
                 verdictFields: ["summary.status", "summary.passed", "summary.completed", "summary.diagnosticSummary"]
@@ -222,25 +216,16 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
                 artifactID: "drc-corpus-observation-export",
                 format: "json",
                 producer: "DRCCore.DRCCorpusObservationExport",
-                consumer: ["Agent", "Human review", "CI", "DesignFlowKernel"],
+                consumer: ["Agent", "Developer", "CI", "DesignFlowKernel"],
                 integrityEvidenceFields: ["reportArtifact", "summary", "observationRecord", "signature"],
                 currentnessVerifier: "DRCCorpusObservationVerifier",
                 verdictFields: ["observationRecord.observations", "summary", "reportSHA256"]
             ),
             DRCCapabilitySnapshot.ArtifactContract(
-                artifactID: "drc-repair-hints",
-                format: "json",
-                producer: "DRCCore.DRCRepairHintBuilder",
-                consumer: ["Agent planning", "Xcircuite candidate plan generation", "Human review"],
-                integrityEvidenceFields: ["path", "byteCount", "sha256"],
-                currentnessVerifier: "repair-hint-source-report-reference",
-                verdictFields: ["status", "activeDiagnosticCount", "hintCount", "unsupportedDiagnosticIndexes"]
-            ),
-            DRCCapabilitySnapshot.ArtifactContract(
                 artifactID: "signoff-foundry-deck-semantics",
                 format: "json",
                 producer: "SignoffToolSupport.SignoffDeckSemanticInventory",
-                consumer: ["Agent tool selection", "Xcircuite trust gate", "CI", "Human review"],
+                consumer: ["Agent", "Xcircuite trust gate", "CI", "Developer"],
                 integrityEvidenceFields: ["path", "byteCount", "sha256"],
                 currentnessVerifier: "deck-semantic-inventory-input-reference",
                 verdictFields: ["status", "coverageTagResults"]
@@ -249,7 +234,7 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
                 artifactID: "drc-foundry-rule-import-report",
                 format: "json",
                 producer: "DRCNative.MagicDRCLayoutTechImporter",
-                consumer: ["Agent tool selection", "native-gds planning", "CI", "Human review"],
+                consumer: ["Agent", "native-gds", "CI", "Developer"],
                 integrityEvidenceFields: ["path", "byteCount", "sha256"],
                 currentnessVerifier: "magic-rule-import-input-reference",
                 verdictFields: ["status", "importedRuleCount", "skippedRuleCount", "diagnostics"]
@@ -258,7 +243,7 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
                 artifactID: "drc-native-antenna-artifact",
                 format: "json",
                 producer: "DRCNative.NativeDRCAntennaArtifact",
-                consumer: ["NativeDRC", "Agent planning", "CI", "Human review"],
+                consumer: ["NativeDRC", "Agent", "CI", "Developer"],
                 integrityEvidenceFields: ["path", "byteCount", "sha256"],
                 currentnessVerifier: "magic-rule-import-source-and-profile-digest-reference",
                 verdictFields: ["schemaVersion", "sourceDigest", "profileDigest", "nativeRules", "assessment", "assessment.oracleEvidence"]
@@ -267,7 +252,7 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
                 artifactID: "drc-corpus-coverage-audit",
                 format: "json",
                 producer: "DRCCore.DRCCorpusCoverageAuditor",
-                consumer: ["Agent gap analysis", "Human review", "CI", "DesignFlowKernel"],
+                consumer: ["Agent", "Developer", "CI", "DesignFlowKernel"],
                 integrityEvidenceFields: ["path", "byteCount", "sha256"],
                 currentnessVerifier: "corpus-report-reference",
                 verdictFields: ["status", "coverageTagResults", "blockedReasonCounts"]
@@ -276,7 +261,7 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
                 artifactID: "drc-magic-rule-import-catalog-inventory",
                 format: "json",
                 producer: "DRCCLICore.DRCMagicRuleImportCatalogInventoryBuilder",
-                consumer: ["Agent preflight", "CI", "Human review"],
+                consumer: ["Agent", "CI", "Developer"],
                 integrityEvidenceFields: ["path", "byteCount", "sha256"],
                 currentnessVerifier: "catalog-input-reference",
                 verdictFields: ["status", "items", "issues"]
@@ -285,7 +270,7 @@ public struct DRCCapabilitySnapshotProvider: Sendable {
                 artifactID: "layout-tech-database",
                 format: "json",
                 producer: "DRCNative.MagicDRCLayoutTechImporter",
-                consumer: ["DRCNative.LayoutGDSDRCBackend", "Agent planning", "Human review"],
+                consumer: ["DRCNative.LayoutGDSDRCBackend", "Agent", "Developer"],
                 integrityEvidenceFields: ["path", "byteCount", "sha256"],
                 currentnessVerifier: "drc-foundry-rule-import-report",
                 verdictFields: ["schemaVersion", "name", "layers", "rules"]
